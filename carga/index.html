@@ -715,6 +715,38 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
 .foot{border-top-color:var(--line)}
 .editbar{border-radius:14px}
 
+/* planificación: selector y vista semanal */
+.planbar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:18px 0 4px}
+.plantitle{font-size:24px}
+#d-mode button{min-width:108px}
+#d-mode button.on{background:var(--tx);color:var(--ink)}
+.pwtool{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin:14px 0}
+.pwd{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);display:flex;flex-direction:column;min-width:0}
+.pwd.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset,var(--sh)}
+.pwh{padding:13px 14px 10px;border-bottom:1px solid var(--line)}
+.pwh .row{gap:8px;flex-wrap:nowrap}
+.pwh .dn{font-size:15px;font-weight:700}
+.pwh .dd{font-size:12.5px;color:var(--tx3)}
+.pwh .kc{margin-left:auto;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pwh .seg{margin-top:9px;display:flex;padding:3px}
+.pwh .seg button{flex:1;padding:5px 4px;min-height:30px;font-size:12px}
+.pwm{padding:9px 14px;border-bottom:1px solid var(--line)}
+.pwm:last-of-type{border-bottom:0}
+.pwm .mt{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--tx2);margin-bottom:3px}
+.pwm .mt .k{margin-left:auto;font-weight:600;color:var(--tx3)}
+.pwm .mt button{background:none;border:0;color:var(--tx3);cursor:pointer;font-size:14px;padding:2px 4px;border-radius:6px;line-height:1}
+.pwm .mt button:hover{color:var(--acc);background:var(--surf2)}
+.pwm ul{list-style:none;margin:0;padding:0}
+.pwm li{display:flex;gap:8px;font-size:13px;line-height:1.5}
+.pwm li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pwm li b{font-weight:600;white-space:nowrap}
+.pwm li.man span{color:var(--mp)}
+.pwm .none{font-size:12.5px;color:var(--tx3);font-style:italic}
+.pwf{display:flex;gap:6px;padding:10px 14px 13px;margin-top:auto;border-top:1px solid var(--line)}
+.pwf .btn{flex:1}
+@media(max-width:660px){ .plantitle{font-size:20px} #d-mode{width:100%} #d-mode button{flex:1} .pwgrid{grid-template-columns:1fr} }
+
 @media(min-width:661px){
   /* columnas fijas: los gramos quedan alineados de una comida a otra */
   table.foods{table-layout:fixed}
@@ -755,7 +787,7 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
       </div>
     </div>
     <nav class="tabs" id="tabs">
-      <button data-v="dia" class="on">Día</button>
+      <button data-v="dia" class="on">Planificación</button>
       <button data-v="semana">Semana</button>
       <button data-v="alimentos">Alimentos</button>
       <button data-v="plantillas">Plantillas</button>
@@ -765,7 +797,7 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
 </header>
 
 <nav class="bnav" id="bnav"><div class="bn">
-  <button data-v="dia" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 11h18"/><circle cx="12" cy="16" r="1.9" fill="currentColor" stroke="none"/></svg>Día</button>
+  <button data-v="dia" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 11h18"/><circle cx="12" cy="16" r="1.9" fill="currentColor" stroke="none"/></svg>Planificación</button>
   <button data-v="semana"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 11h18M9 11v10M15 11v10"/></svg>Semana</button>
   <button data-v="alimentos"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4-4"/></svg>Alimentos</button>
   <button data-v="plantillas"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>Plantillas</button>
@@ -777,6 +809,17 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
 <!-- ══════════════════ DÍA ══════════════════ -->
 <section class="view on" id="v-dia">
 
+  <div class="planbar" id="d-planbar">
+    <div><div class="eyebrow">Planificación</div><h2 class="plantitle" id="d-plantitle">Menús del día</h2></div>
+    <div class="sp"></div>
+    <div class="seg" id="d-mode" role="tablist" aria-label="Vista de planificación">
+      <button data-pm="dia" role="tab">Vista día</button><button data-pm="semana" role="tab">Vista semana</button>
+    </div>
+  </div>
+
+  <div id="d-weekview" style="display:none"></div>
+
+  <div id="d-dayview">
   <div id="d-editbar"></div>
   <div id="d-backup"></div>
 
@@ -843,6 +886,7 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
       </div>
     </div>
   </div>
+  </div>
 </section>
 
 <!-- ══════════════════ SEMANA ══════════════════ -->
@@ -877,6 +921,7 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
         <div class="sp"></div>
         <div class="dactions" style="margin-top:0;flex:1;min-width:220px">
           <button class="btn" id="w-genall">Generar los 7 menús</button>
+          <button class="btn gho dgr" id="w-clearauto">Eliminar menús autogenerados</button>
           <button class="btn" id="w-xls">Exportar semana</button>
         </div>
       </div>
@@ -3498,7 +3543,8 @@ function generateMeal(items, k, slot, avoid){
   const load = dayOf(k, CFG.active).load;
   const keepLock = ()=>{
     // se conservan los alimentos fijados y las entradas manuales del usuario
-    const keep = items.filter(it=>isManual(it) || (PEOPLE.some(p=>lockOf(it,p.id)) && FMAP.has(it.id)));
+    // y lo que el usuario añadió a mano (marcado con u), que el generador completa en vez de sustituir
+    const keep = items.filter(it=>isManual(it) || ((it.u || PEOPLE.some(p=>lockOf(it,p.id))) && FMAP.has(it.id)));
     items.length = 0; keep.forEach(it=>items.push(it));
   };
   if(CFG.useTpl){
@@ -3776,6 +3822,7 @@ $('#pswitch').addEventListener('click', e=>{
 
 /* ═══════════════ VISTA DÍA ═══════════════ */
 function renderDia(){
+  if(applyPlanMode()) return;
   const A = activeP();
   const ed = editing;
   const eb = $('#d-editbar');
@@ -4121,7 +4168,8 @@ function fillPicker(slot, q){
 
 function addFood(slot, fid){
   const d = getDay(curDate), f = FMAP.get(fid); if(!f) return;
-  d.meals[slot].push(newItem(f));
+  const nu = newItem(f); nu.u = 1;           // añadido a mano: no cuenta como autogenerado
+  d.meals[slot].push(nu);
   solveAll(d.meals[slot], curDate, slot);
   saveDays(); renderDia();
 }
@@ -4432,11 +4480,145 @@ $$('[data-blk]').forEach(b=>b.onclick = ()=>{
   toast(multi() ? `Cargas aplicadas a ${activeP().name}` : 'Cargas aplicadas a la semana');
 });
 $('#w-genall').onclick = async ()=>{
-  if(!await ask('Generar los 7 menús', 'Se monta un menú para cada día de la semana, con los gramos de cada persona. Los alimentos fijados (●) se mantienen; el resto se sustituye.', 'Generar')) return;
+  if(!await ask('Generar los 7 menús', 'Se monta un menú para cada día de la semana, con los gramos de cada persona. Lo fijado (●) y lo que añadiste a mano se mantiene; el resto se sustituye.', 'Generar')) return;
   if(!await pantryGate()) return;
   weekDays(weekAnchor).forEach(k=>generateDay(k));
   saveDays(); renderWeek(); toast('Siete menús generados');
 };
+
+/* ═══════════════ v1.5 · BORRAR LO AUTOGENERADO ═══════════════
+   Se quita lo que puso el generador. Se conserva lo añadido a mano, lo fijado (●) y las comidas fuera. */
+const isAutoItem = it => !isManual(it) && !it.u && !PEOPLE.some(p=>lockOf(it, p.id));
+function countAuto(days){
+  let n = 0;
+  for(const k of days){ const d = DAYS[k]; if(!d) continue; for(const s of SLOTS) n += (d.meals[s.k]||[]).filter(isAutoItem).length; }
+  return n;
+}
+function clearAuto(days){
+  for(const k of days){
+    const d = DAYS[k]; if(!d) continue;
+    for(const s of SLOTS){
+      const keep = d.meals[s.k].filter(it=>!isAutoItem(it));
+      if(keep.length !== d.meals[s.k].length){ d.meals[s.k] = keep; if(keep.length) solveAll(keep, k, s.k); }
+    }
+  }
+}
+async function clearAutoWeek(anchor){
+  const days = weekDays(anchor), n = countAuto(days);
+  if(!n){ toast('Esta semana no tiene menús autogenerados'); return false; }
+  if(!await ask('Eliminar menús autogenerados',
+    `Se quitan <b>${n}</b> alimentos puestos por el generador en los 7 días de esta semana. Se conservan los que añadiste a mano, los fijados (●) y las comidas fuera. Las cargas y los objetivos no cambian.`,
+    'Eliminar', true)) return false;
+  clearAuto(days); saveDays(); toast('Menús autogenerados eliminados');
+  return true;
+}
+$('#w-clearauto').onclick = async ()=>{ if(await clearAutoWeek(weekAnchor)) renderWeek(); };
+
+/* ═══════════════ v1.5 · PLANIFICACIÓN: VISTA DÍA / VISTA SEMANA ═══════════════ */
+let planMode = (()=>{ try{ return localStorage.getItem('carga.planview')==='semana' ? 'semana' : 'dia'; }catch(e){ return 'dia'; } })();
+function setPlanMode(m){
+  planMode = m;
+  try{ localStorage.setItem('carga.planview', m); }catch(e){}
+  renderDia();
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+function applyPlanMode(){
+  const wk = planMode==='semana' && !editing;
+  $('#d-planbar').style.display = editing ? 'none' : '';
+  $('#d-dayview').style.display = wk ? 'none' : '';
+  $('#d-weekview').style.display = wk ? '' : 'none';
+  $$('#d-mode button').forEach(b=>{ const on = b.dataset.pm===(wk?'semana':'dia'); b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  $('#d-plantitle').textContent = wk ? 'Menús de la semana' : 'Menús del día';
+  if(wk) renderPlanWeek();
+  return wk;
+}
+$('#d-mode').addEventListener('click', e=>{ const b = e.target.closest('button[data-pm]'); if(b) setPlanMode(b.dataset.pm); });
+
+function fmtG(it, f, pid){
+  const g = gOf(it, pid), u = unitText(f, g);
+  return `${n0(g)} g${u ? ' · ' + u.replace(/^≈\s*/,'') : ''}`;
+}
+function renderPlanWeek(){
+  const A = activeP(), days = weekDays(curDate), today = todayKey();
+  const m = dateOf(days[0]), su = dateOf(days[6]);
+  const nAuto = countAuto(days);
+  const cards = days.map(k=>{
+    const d = getDay(k), T = dayTargets(k, A.id), ld = dayOf(k, A.id).load;
+    let ak = 0, nf = 0;
+    const meals = SLOTS.map(s=>{
+      const items = d.meals[s.k], sum = mealSummary(items, A.id);
+      ak += sum.tot.kcal; nf += items.length;
+      const li = items.map(it=>{
+        if(isManual(it)) return `<li class="man"><span>${esc(it.n||'Comida fuera')}</span><b>${n0(macKcal(macOf(it, A.id)))} kcal</b></li>`;
+        const f = foodOf(it); if(!f) return '';
+        return `<li><span title="${esc(f.n)}">${esc(f.n)}</span><b>${fmtG(it, f, A.id)}</b></li>`;
+      }).join('');
+      return `<div class="pwm"><div class="mt">${s.n}<span class="k">${items.length ? n0(sum.tot.kcal)+' / ' : ''}${n0(mealTargets(k, s.k, A.id).kcal)} kcal</span>
+          <button data-pa="meal" data-k="${k}" data-s="${s.k}" title="Generar ${s.n.toLowerCase()}" aria-label="Generar ${s.n.toLowerCase()} del ${DOWS[dateOf(k).getDay()]}">↻</button></div>
+        ${li ? `<ul>${li}</ul>` : '<div class="none">Sin planificar</div>'}</div>`;
+    }).join('');
+    const ok = nf>0 && Math.abs(ak-T.kcal) <= Math.max(60, T.kcal*0.05);
+    const kc = nf ? `<span class="kc" style="color:${ok?'var(--ok)':'var(--warn)'}">${n0(ak)} / ${n0(T.kcal)} kcal</span>`
+                  : `<span class="kc mut3">${n0(T.kcal)} kcal</span>`;
+    return `<div class="pwd ${k===today?'today':''}" data-k="${k}">
+      <div class="pwh"><div class="row"><span class="dn">${DOW[dateOf(k).getDay()]}</span><span class="dd">${shortDate(k)}</span>${kc}</div>
+        <div class="seg" data-k="${k}">${LOADS.map(l=>`<button data-l="${l}" data-pa="load" class="${ld===l?'on':''}">${LOADNAME[l]}</button>`).join('')}</div></div>
+      ${meals}
+      <div class="pwf"><button class="btn sm ${nf?'gho':'pri'}" data-pa="gen" data-k="${k}">${nf?'Regenerar día':'Generar día'}</button>
+        <button class="btn sm gho" data-pa="open" data-k="${k}">Abrir y editar</button></div>
+    </div>`;
+  }).join('');
+  $('#d-weekview').innerHTML = `
+    <div class="card">
+      <div class="hd">
+        <div><div class="eyebrow">Semana ${isoWeek(days[0])}${multi()?' · gramos de '+esc(A.name):''}</div>
+          <h2 style="font-size:19px">${m.getDate()} ${MONTH[m.getMonth()].slice(0,3)} — ${su.getDate()} ${MONTH[su.getMonth()].slice(0,3)}</h2></div>
+        <div class="sp"></div>
+        <div class="dnav">
+          <button class="ico" data-pa="prev" title="Semana anterior">‹</button>
+          <button class="ico" data-pa="now" style="width:auto;padding:0 12px;font-size:12.5px;font-weight:600">Esta semana</button>
+          <button class="ico" data-pa="next" title="Semana siguiente">›</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="pwtool">
+          <button class="btn pri" data-pa="genall">Generar los 7 días</button>
+          <button class="btn" data-pa="genempty">Rellenar días vacíos</button>
+          <div class="sp"></div>
+          <button class="btn gho dgr" data-pa="clearauto" ${nAuto?'':'disabled style="opacity:.5"'}>Eliminar autogenerados${nAuto?` (${nAuto})`:''}</button>
+        </div>
+        <div class="sm mut3" style="margin-top:10px">Elige la carga de cada día, genera y revisa los menús de un vistazo. ↻ rehace una sola comida; «Abrir y editar» lleva a la vista día para cambiar alimentos y gramos.</div>
+      </div>
+    </div>
+    <div class="pwgrid">${cards}</div>`;
+}
+$('#d-weekview').addEventListener('click', async e=>{
+  const b = e.target.closest('[data-pa]'); if(!b || b.disabled) return;
+  const a = b.dataset.pa, k = b.dataset.k || b.closest('[data-k]')?.dataset.k;
+  if(a==='prev'){ curDate = shiftKey(curDate, -7); return render(); }
+  if(a==='next'){ curDate = shiftKey(curDate, 7); return render(); }
+  if(a==='now'){ curDate = todayKey(); return render(); }
+  if(a==='open'){ curDate = k; return setPlanMode('dia'); }
+  if(a==='load'){ dayOf(k, CFG.active).load = b.dataset.l; const d = getDay(k); for(const s of SLOTS) if(d.meals[s.k].length) solveAll(d.meals[s.k], k, s.k); saveDays(); return render(); }
+  if(a==='clearauto'){ if(await clearAutoWeek(curDate)) render(); return; }
+  if(!await pantryGate()) return;
+  if(a==='gen'){ generateDay(k); saveDays(); render(); toast('Menú generado'); return; }
+  if(a==='meal'){
+    const d = getDay(k), avoid = new Set();
+    for(const s of SLOTS) if(s.k!==b.dataset.s) d.meals[s.k].forEach(it=>{ if(!isManual(it)) avoid.add(it.id); });
+    generateMeal(d.meals[b.dataset.s], k, b.dataset.s, avoid); saveDays(); render(); return;
+  }
+  const days = weekDays(curDate);
+  if(a==='genall'){
+    if(!await ask('Generar los 7 días', 'Se monta un menú para cada día de la semana. Lo fijado (●) y lo que añadiste a mano se mantiene; el resto se sustituye.', 'Generar')) return;
+    days.forEach(generateDay); saveDays(); render(); toast('Semana generada'); return;
+  }
+  if(a==='genempty'){
+    const vac = days.filter(k=>!dayHasFood(k));
+    if(!vac.length){ toast('No hay días vacíos esta semana'); return; }
+    vac.forEach(generateDay); saveDays(); render(); toast(vac.length+(vac.length>1?' días generados':' día generado')); return;
+  }
+});
 </script>
 
 <script>
