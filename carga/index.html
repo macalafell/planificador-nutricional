@@ -2648,7 +2648,7 @@ const PERSON_DEFAULTS = {
   extra:{baja:600, media:900, alta:1300},
   /* resid indica qué macro se calcula por diferencia: 'g' grasa (por defecto) o 'c' hidratos */
   macro:{baja:{p:2.0,c:3.4,g:1.2,resid:'g'}, media:{p:1.8,c:4.5,g:1.1,resid:'g'}, alta:{p:1.6,c:6.5,g:1.0,resid:'g'}},
-  fatMin:0.7,
+  fatMin:0.8,
   pct:{
     kcal:{des:20, com:33, mer:13, cen:34},
     p:   {des:10, com:39, mer:8,  cen:43},
@@ -2746,6 +2746,7 @@ function migrateProt(arr){
     const m = p.macro||{};
     if(m.media && +m.media.p===1.7){ m.media.p = 1.8; ch = true; }
     if(m.alta && +m.alta.p===1.5){ m.alta.p = 1.6; ch = true; }
+    if(+p.fatMin===0.7){ p.fatMin = 0.8; ch = true; }          // mínimo de grasa 0,8 g/kg
   });
   return ch;
 }
