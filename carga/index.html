@@ -734,7 +734,9 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
 .pwm{padding:9px 14px;border-bottom:1px solid var(--line)}
 .pwm:last-of-type{border-bottom:0}
 .pwm .mt{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--tx2);margin-bottom:3px}
-.pwm .mt .k{margin-left:auto;font-weight:600;color:var(--tx3)}
+.pwm .mt .k{margin-left:auto;font-weight:600;color:var(--tx3);white-space:nowrap}
+.pwm .tpln{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:12.5px;
+  color:var(--acc);background:var(--accSoft);border-radius:7px;padding:2px 8px;margin:1px 0 5px}
 .pwm .mt button{background:none;border:0;color:var(--tx3);cursor:pointer;font-size:14px;padding:2px 4px;border-radius:6px;line-height:1}
 .pwm .mt button:hover{color:var(--acc);background:var(--surf2)}
 .pwm ul{list-style:none;margin:0;padding:0}
@@ -4135,8 +4137,8 @@ function barsHTML(t, a){
 
 function notesHTML(s, items, tgts, sums){
   if(!items.length) return '';
-  const usada = TPLUSED[curDate+'|'+s.k];
-  const cabecera = usada ? `<div class="note i" style="margin-bottom:-2px">Generada desde tu comida guardada <b>${esc(usada)}</b>.</div>` : '';
+  const usada = TPLUSED[curDate+'|'+s.k] || mealTplName(items, s.k);
+  const cabecera = usada ? `<div class="note i" style="margin-bottom:-2px">Comida guardada: <b>${esc(usada)}</b>.</div>` : '';
   const dgs = tgts.map((t,i)=>diagnose(t, sums[i].tot));
   if(!dgs.some(d=>d.off)){
     const txt = multi() ? 'Objetivo cubierto para todos.' :
@@ -4574,6 +4576,21 @@ function fmtG(it, f, pid){
   const g = gOf(it, pid), u = unitText(f, g);
   return `${n0(g)} g${u ? ' · ' + u.replace(/^≈\s*/,'') : ''}`;
 }
+/* Nombre de la comida guardada que corresponde a esta comida: todos sus alimentos están en la comida
+   y como mucho hay dos añadidos (los que pone el autocompletado). Sirve también para datos antiguos o sincronizados. */
+function mealTplName(items, slot){
+  const ids = new Set(items.filter(i=>!isManual(i)).map(i=>i.id));
+  if(!ids.size) return '';
+  let best = null, bestN = 0;
+  for(const t of TPL_MEALS){
+    if(t.slot !== slot) continue;
+    const tids = (t.items||[]).filter(i=>!isManual(i) && FMAP.has(i.id)).map(i=>i.id);
+    if(!tids.length || !tids.every(id=>ids.has(id))) continue;
+    if(ids.size - tids.length > 2) continue;
+    if(tids.length > bestN){ best = t; bestN = tids.length; }
+  }
+  return best ? best.name : '';
+}
 function renderPlanWeek(){
   const A = activeP(), days = weekDays(curDate), today = todayKey();
   const m = dateOf(days[0]), su = dateOf(days[6]);
@@ -4589,8 +4606,10 @@ function renderPlanWeek(){
         const f = foodOf(it); if(!f) return '';
         return `<li><span title="${esc(f.n)}">${esc(f.n)}</span><b>${fmtG(it, f, A.id)}</b></li>`;
       }).join('');
+      const tn = items.length ? mealTplName(items, s.k) : '';
       return `<div class="pwm"><div class="mt">${s.n}<span class="k">${items.length ? n0(sum.tot.kcal)+' / ' : ''}${n0(mealTargets(k, s.k, A.id).kcal)} kcal</span>
           <button data-pa="meal" data-k="${k}" data-s="${s.k}" title="Generar ${s.n.toLowerCase()}" aria-label="Generar ${s.n.toLowerCase()} del ${DOWS[dateOf(k).getDay()]}">↻</button></div>
+        ${tn?`<div class="tpln" title="Comida guardada">★ ${esc(tn)}</div>`:''}
         ${li ? `<ul>${li}</ul>` : '<div class="none">Sin planificar</div>'}</div>`;
     }).join('');
     const ok = nf>0 && Math.abs(ak-T.kcal) <= Math.max(60, T.kcal*0.05);
