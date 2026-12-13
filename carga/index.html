@@ -2670,7 +2670,8 @@ const DEFAULTS = {
    Tres modos, en este orden: la API de artifacts de Claude, localStorage
    del navegador, o memoria volátil si ninguna está disponible. */
 const K = {cfg:'carga.cfg', foods:'carga.foods', days:'carga.days',
-           tm:'carga.tplmeals', td:'carga.tpldays', ppl:'carga.people'};
+           tm:'carga.tplmeals', td:'carga.tpldays', ppl:'carga.people',
+           sync:'carga.sync'};   // también los datos de conexión: si no, se perdían al recargar
 
 const Store = (()=>{
   let mode = 'mem', cache = {};
@@ -5854,7 +5855,7 @@ function hashOf(s){
   return h;
 }
 function loadSync(){
-  const s = Store.get('carga.sync', null);
+  const s = Store.get(K.sync, null);
   if(s){ SYNC.cfg = Object.assign(SYNC.cfg, s.cfg||{}); SYNC.local = s.local||{days:{}};
          SYNC.sent = s.sent||{days:{}}; SYNC.seen = s.seen||{}; SYNC.device = s.device||''; }
   if(!SYNC.device) SYNC.device = 'd'+Math.random().toString(36).slice(2,8);
@@ -5864,7 +5865,7 @@ function loadSync(){
   for(const m of [SYNC.local.days, SYNC.sent.days]) for(const k of Object.keys(m)) if(isScratch(k)) delete m[k];
 }
 function saveSync(){
-  Store.set('carga.sync', {cfg:SYNC.cfg, local:SYNC.local, sent:SYNC.sent,
+  Store.set(K.sync, {cfg:SYNC.cfg, local:SYNC.local, sent:SYNC.sent,
                            seen:SYNC.seen, device:SYNC.device});
 }
 
@@ -6119,6 +6120,22 @@ $('#s-syncbox').addEventListener('click', async e=>{
     if(room.length < 20){ toast('El código debe tener al menos 20 caracteres — pulsa Generar'); return; }
     SYNC.cfg = {url, room, on:true}; saveSync();
     setState('busy');
+    // Si el servidor ya tiene datos y aquí también hay menús, se pregunta cuáles mandan
+    let mandaAqui = false;
+    try{
+      const meta = await req('GET', '/meta');
+      const hayAqui = Object.keys(DAYS).some(k=>!isScratch(k) && dayHasFood(k));
+      if(meta && hayAqui){
+        mandaAqui = await ask('Este dispositivo y la sala tienen datos',
+          'Elige qué se queda. <b>Subir los de aquí</b>: lo de este dispositivo sustituye a lo de la sala en todo lo que tengáis en común '+
+          '(los días que solo estén en la sala se conservan). <b>Cancelar</b> trae los datos de la sala y sustituye los de aquí.',
+          'Subir los de aquí');
+      }
+    }catch(e){}
+    if(mandaAqui){
+      SYNC.local = {days:{}}; SYNC.sent = {days:{}}; scanLocal(); saveSync();
+      await pushNow();
+    }
     // Si el servidor ya tiene datos, mandan los suyos; si está vacío, subimos los de aquí
     const trajo = await pullNow(true);
     if(SYNC.state!=='error' && SYNC.state!=='offline'){
