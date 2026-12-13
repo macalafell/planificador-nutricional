@@ -912,10 +912,10 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
         <div>
           <div class="eyebrow" style="margin-bottom:6px">Aplicar bloque de cargas</div>
           <div class="row" style="gap:6px">
-            <button class="btn sm" data-blk="B,M,A,B,M,A,B">Alterno</button>
-            <button class="btn sm" data-blk="B,B,M,B,M,A,A">Fin de semana largo</button>
-            <button class="btn sm" data-blk="M,A,M,B,M,A,B">Bloque carga</button>
-            <button class="btn sm" data-blk="B,B,B,B,M,M,B">Descarga</button>
+            <button class="btn sm" data-blk="A,M,A,M,M,A,B" title="L alta · M media · X alta · J media · V media · S alta · D baja">Temporada</button>
+            <button class="btn sm" data-blk="M,M,M,M,M,A,B" title="Media de lunes a viernes · S alta · D baja">Temporada low</button>
+            <button class="btn sm" data-blk="B,B,B,B,B,B,B" title="Todos los días baja">Bajo</button>
+            <button class="btn sm" data-blk="M,M,M,M,M,M,M" title="Todos los días media">Medio</button>
           </div>
         </div>
         <div class="sp"></div>
@@ -2644,7 +2644,7 @@ const PERSON_DEFAULTS = {
   mult:{baja:1.40, media:1.45, alta:1.60},
   extra:{baja:600, media:900, alta:1300},
   /* resid indica qué macro se calcula por diferencia: 'g' grasa (por defecto) o 'c' hidratos */
-  macro:{baja:{p:2.0,c:3.4,g:1.2,resid:'g'}, media:{p:1.7,c:4.5,g:1.1,resid:'g'}, alta:{p:1.5,c:6.5,g:1.0,resid:'g'}},
+  macro:{baja:{p:2.0,c:3.4,g:1.2,resid:'g'}, media:{p:1.8,c:4.5,g:1.1,resid:'g'}, alta:{p:1.6,c:6.5,g:1.0,resid:'g'}},
   fatMin:0.7,
   pct:{
     kcal:{des:20, com:33, mer:13, cen:34},
@@ -2737,6 +2737,15 @@ function deepMerge(base, over){
 }
 
 /* ─────────── personas ─────────── */
+function migrateProt(arr){
+  let ch = false;
+  (arr||[]).forEach(p=>{
+    const m = p.macro||{};
+    if(m.media && +m.media.p===1.7){ m.media.p = 1.8; ch = true; }
+    if(m.alta && +m.alta.p===1.5){ m.alta.p = 1.6; ch = true; }
+  });
+  return ch;
+}
 function newPerson(name, i){
   return Object.assign({id:'u'+Date.now().toString(36)+i, name, color:PALETTE[i%PALETTE.length]},
                        clone(PERSON_DEFAULTS));
@@ -2809,6 +2818,8 @@ function loadAll(){
     PEOPLE = [p];
   }
   PEOPLE = PEOPLE.map((p,i)=>deepMerge(Object.assign({id:'u'+i, name:'Persona '+(i+1), color:PALETTE[i%PALETTE.length]}, PERSON_DEFAULTS), p));
+  // v1.5: proteína por defecto 1,8 g/kg en media y 1,6 en alta; solo se toca quien seguía con los valores antiguos (1,7 y 1,5)
+  if(migrateProt(PEOPLE)) Store.set(K.ppl, PEOPLE);
   if(!PEOPLE.some(p=>p.id===CFG.active)) CFG.active = PEOPLE[0].id;
 
   const saved = Store.get(K.foods, null);
@@ -5660,6 +5671,7 @@ const RECV = {
   people: v=>{
     PEOPLE = (v||[]).map((p,i)=>deepMerge(Object.assign({id:'u'+i, name:'Persona '+(i+1), color:PALETTE[i%PALETTE.length]}, PERSON_DEFAULTS), p));
     if(!PEOPLE.length) PEOPLE = [newPerson('Yo',0)];
+    migrateProt(PEOPLE);
     if(!PEOPLE.some(p=>p.id===CFG.active)){ CFG.active = PEOPLE[0].id; Store.set(K.cfg, CFG); }
     Store.set(K.ppl, PEOPLE);
   },
@@ -5989,7 +6001,7 @@ new MutationObserver(()=>{
   loadAll();
   if(!Store.get(K.cfg, null)){
     // primer arranque: deja la semana con un bloque de cargas razonable
-    const blk = ['media','alta','media','baja','media','alta','baja'];
+    const blk = ['alta','media','alta','media','media','alta','baja'];   // bloque «Temporada»
     weekDays(todayKey()).forEach((k,i)=>{ dayOf(k, PEOPLE[0].id).load = blk[i]; });
     saveDays(); saveCfg(); Store.set(K.ppl, PEOPLE);
   }
