@@ -4578,9 +4578,10 @@ function fmtG(it, f, pid){
 }
 /* Nombre de la comida guardada que corresponde a esta comida: todos sus alimentos están en la comida
    y como mucho hay dos añadidos (los que pone el autocompletado). Sirve también para datos antiguos o sincronizados. */
-function mealTplName(items, slot){
+function mealTplName(items, slot){ const t = mealTplFind(items, slot); return t ? t.name : ''; }
+function mealTplFind(items, slot){
   const ids = new Set(items.filter(i=>!isManual(i)).map(i=>i.id));
-  if(!ids.size) return '';
+  if(!ids.size) return null;
   let best = null, bestN = 0;
   for(const t of TPL_MEALS){
     if(t.slot !== slot) continue;
@@ -4589,7 +4590,7 @@ function mealTplName(items, slot){
     if(ids.size - tids.length > 2) continue;
     if(tids.length > bestN){ best = t; bestN = tids.length; }
   }
-  return best ? best.name : '';
+  return best;
 }
 function renderPlanWeek(){
   const A = activeP(), days = weekDays(curDate), today = todayKey();
@@ -4854,6 +4855,27 @@ function splitCSV(line, sep){
 async function saveMealTpl(slot){
   const items = getDay(curDate).meals[slot];
   if(!items.length){ toast('Esa comida está vacía'); return; }
+  // si viene de una comida guardada, se ofrece actualizarla en vez de crear otra
+  const prev = mealTplFind(items, slot);
+  if(prev){
+    const q = await new Promise(res=>{
+      let done = false;
+      const fin = v=>{ if(done) return; done = true; modalClose = null; closeModal(); res(v); };
+      modal('Guardar comida', `<div class="sm mut" style="line-height:1.55">Esta comida viene de tu comida guardada <b>${esc(prev.name)}</b>.
+          ¿Quieres actualizarla con los alimentos y gramos de ahora, o guardarla como una comida nueva?</div>
+        <div class="dactions" style="margin-top:17px">
+          <button class="btn gho" id="sv-no">Cancelar</button>
+          <button class="btn" id="sv-new">Guardar como nueva</button>
+          <button class="btn pri" id="sv-upd">Actualizar «${esc(prev.name)}»</button>
+        </div>`, ()=>fin(null));
+      $('#sv-upd').onclick = ()=>fin('upd'); $('#sv-new').onclick = ()=>fin('new'); $('#sv-no').onclick = ()=>fin(null);
+    });
+    if(!q) return;
+    if(q==='upd'){
+      prev.items = clone(items); saveTM();
+      toast(`«${prev.name}» actualizada`); renderDia(); return;
+    }
+  }
   const r = await askTemplate('Guardar comida', {
     name: SLOTS.find(s=>s.k===slot).n + ' ' + shortDate(curDate),
     slot,
