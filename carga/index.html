@@ -3283,6 +3283,27 @@ function solveMeal(items, tgt, pid){
     if(bi<0) break;
     x[bi]+=bd; best=be;
   }
+  // Prioridad a los hidratos: si aún faltan y quedan kcal por cubrir, se suben los alimentos libres
+  // que más hidratos dan por kcal, aunque proteína o grasa queden algo por encima. Nunca se pasan las kcal.
+  {
+    const sum = [0,0,0,0];
+    for(let i=0;i<n;i++) for(let m=0;m<4;m++) sum[m] += x[i]*A[i][m];
+    for(let guard=0; guard<400; guard++){
+      if(sum[1] >= rt[1] - 0.5) break;
+      let bi = -1, best = 0;
+      for(let i=0;i<n;i++){
+        const st_ = stI[i], kc = st_*A[i][3], ch = st_*A[i][1];
+        if(ch <= 0 || x[i] + st_ > hiR[i]) continue;
+        if(sum[3] + kc > rt[3] + 0.5) continue;                 // sin pasarse de las kcal
+        if(sum[1] + ch > rt[1] + ch/2) continue;                // ni de los hidratos más de medio paso
+        const r = A[i][1]*4 / Math.max(A[i][3], 1e-6);          // fracción de las kcal que son hidratos
+        if(r > best){ best = r; bi = i; }
+      }
+      if(bi < 0) break;
+      x[bi] += stI[bi];
+      for(let m=0;m<4;m++) sum[m] += stI[bi]*A[bi][m];
+    }
+  }
   work.forEach((o,i)=>setG(items[o.idx], pid, x[i]));
   return mealSummary(items, pid);
 }
