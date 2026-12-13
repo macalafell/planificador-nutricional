@@ -1150,6 +1150,9 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
         <div class="dsub"><button class="btn gho dgr" id="s-wipe">Borrar todo</button></div>
       </div>
       <div class="note i" id="s-storage"></div>
+      <hr class="sep">
+      <div class="eyebrow" style="margin-bottom:8px">Copia automática diaria</div>
+      <div id="s-autobk"></div>
     </div>
   </div>
 
@@ -5361,6 +5364,105 @@ function exportBackup(){
   if(view==='dia') renderBackupBanner(); else if(view==='ajustes') renderSettings();
 }
 $('#s-bkexp').onclick = exportBackup;
+
+/* ═══════════════ v1.5 · COPIA AUTOMÁTICA DIARIA EN UNA CARPETA (OneDrive) ═══════════════
+   Con Chrome o Edge en el PC se elige una carpeta una vez (por ejemplo, una dentro de OneDrive).
+   Cada día, al abrir la app, se escribe nutri_copia_AAAA-MM-DD.json con todo (también lo que llegó
+   por sincronización de los demás dispositivos) y OneDrive lo sube a la nube. Se guardan las últimas 30. */
+const ABK = {
+  ok: typeof window.showDirectoryPicker === 'function',
+  handle: null, perm: 'none', last: '', busy: false, err: ''
+};
+try{ ABK.last = localStorage.getItem('nutri.autobk.last') || ''; }catch(e){}
+function abkDB(){
+  return new Promise((res, rej)=>{
+    const r = indexedDB.open('nutri-autobk', 1);
+    r.onupgradeneeded = ()=> r.result.createObjectStore('kv');
+    r.onsuccess = ()=> res(r.result); r.onerror = ()=> rej(r.error);
+  });
+}
+async function abkGet(){ const db = await abkDB(); return new Promise(res=>{ const q = db.transaction('kv').objectStore('kv').get('dir'); q.onsuccess = ()=>res(q.result||null); q.onerror = ()=>res(null); }); }
+async function abkPut(v){ const db = await abkDB(); return new Promise(res=>{ const t = db.transaction('kv','readwrite'); v ? t.objectStore('kv').put(v,'dir') : t.objectStore('kv').delete('dir'); t.oncomplete = ()=>res(); t.onerror = ()=>res(); }); }
+function backupData(){
+  return {v:3, saved:new Date().toISOString(), cfg:CFG, people:PEOPLE, foods:FOODS, days:cleanDays(), tplMeals:TPL_MEALS, tplDays:TPL_DAYS};
+}
+async function abkWrite(){
+  const h = ABK.handle; if(!h) return false;
+  ABK.busy = true; renderAutoBk();
+  try{
+    const name = 'nutri_copia_' + todayKey() + '.json';
+    const fh = await h.getFileHandle(name, {create:true});
+    const w = await fh.createWritable(); await w.write(JSON.stringify(backupData())); await w.close();
+    // rotación: solo se tocan las copias de esta app (nutri_copia_AAAA-MM-DD.json); quedan las 30 más recientes
+    const mine = [];
+    for await (const [n, e] of h.entries()) if(e.kind==='file' && /^nutri_copia_\d{4}-\d{2}-\d{2}\.json$/.test(n)) mine.push(n);
+    mine.sort().reverse().slice(30).forEach(n=>{ h.removeEntry(n).catch(()=>{}); });
+    ABK.last = todayKey(); ABK.err = '';
+    try{ localStorage.setItem('nutri.autobk.last', ABK.last); }catch(e){}
+    CFG.lastExport = new Date().toISOString(); CFG.dirty = 0; saveCfg();
+    return true;
+  }catch(e){ ABK.err = e && e.message || String(e); return false; }
+  finally{ ABK.busy = false; renderAutoBk(); }
+}
+async function abkInit(){
+  if(!ABK.ok) return renderAutoBk();
+  try{ ABK.handle = await abkGet(); }catch(e){ ABK.handle = null; }
+  if(ABK.handle){
+    try{ ABK.perm = await ABK.handle.queryPermission({mode:'readwrite'}); }catch(e){ ABK.perm = 'prompt'; }
+    // espera un poco para que la sincronización traiga lo de los demás dispositivos
+    if(ABK.perm==='granted' && ABK.last!==todayKey()) setTimeout(abkWrite, 20000);
+  }
+  renderAutoBk();
+}
+function renderAutoBk(){
+  const el = $('#s-autobk'); if(!el) return;
+  if(!ABK.ok){
+    el.innerHTML = `<div class="sm mut">Este navegador no puede escribir en carpetas. Actívala desde el <b>PC con Chrome o Edge</b>: basta con uno de los dispositivos, y la copia incluye lo de todos si la sincronización está conectada.</div>`;
+    return;
+  }
+  const h = ABK.handle;
+  const estado = !h ? 'Desactivada.'
+    : ABK.busy ? 'Guardando…'
+    : ABK.perm!=='granted' ? 'El navegador pide permiso de nuevo: pulsa <b>Guardar ahora</b>.'
+    : ABK.last===todayKey() ? 'Copia de hoy guardada.' : (ABK.last ? 'Última copia: '+prettyDate(ABK.last)+'.' : 'Aún sin copias.');
+  el.innerHTML = `
+    <div class="row" style="margin-bottom:10px">
+      <span class="syncdot ${h && ABK.perm==='granted' ? (ABK.err?'error':'ok') : 'off'}" style="display:inline-block"></span>
+      <b style="font-size:13.5px">${h ? 'Carpeta: '+esc(h.name) : 'Sin carpeta'}</b>
+      <span class="sm mut3">${estado}</span>
+      ${ABK.err?`<span class="sm" style="color:var(--bad);width:100%">${esc(ABK.err)}</span>`:''}
+    </div>
+    <div class="dactions" style="margin-top:0">
+      <button class="btn ${h?'gho':'pri'}" id="abk-pick">${h?'Cambiar carpeta':'Elegir carpeta de OneDrive'}</button>
+      ${h?`<button class="btn" id="abk-now">Guardar ahora</button><div class="dsub"><button class="btn gho dgr" id="abk-off">Desactivar</button></div>`:''}
+    </div>
+    <div class="sm mut3" style="margin-top:9px">Elige una carpeta dentro de OneDrive (por ejemplo <b>OneDrive › NUTRI › copias</b>). Cada día, al abrir la app en este PC,
+      se guarda <b>nutri_copia_fecha.json</b> y OneDrive la sube sola; se conservan las 30 últimas. Si Chrome o Edge preguntan,
+      elige <b>Permitir en todas las visitas</b> para que no vuelva a pedirlo. Para recuperar una copia: <b>Importar JSON</b>.</div>`;
+}
+$('#s-autobk').addEventListener('click', async e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.id==='abk-pick'){
+    try{
+      const h = await window.showDirectoryPicker({id:'nutri-copias', mode:'readwrite', startIn:'documents'});
+      ABK.handle = h; await abkPut(h);
+      ABK.perm = await h.queryPermission({mode:'readwrite'});
+      if(await abkWrite()) toast('Carpeta guardada y primera copia hecha');
+    }catch(err){ if(err && err.name!=='AbortError'){ ABK.err = err.message; renderAutoBk(); } }
+  }
+  if(b.id==='abk-now'){
+    try{ ABK.perm = await ABK.handle.requestPermission({mode:'readwrite'}); }catch(err){}
+    if(ABK.perm!=='granted'){ toast('Sin permiso para escribir en la carpeta'); renderAutoBk(); return; }
+    if(await abkWrite()) toast('Copia guardada en '+ABK.handle.name);
+  }
+  if(b.id==='abk-off'){
+    ABK.handle = null; ABK.perm = 'none'; await abkPut(null); renderAutoBk(); toast('Copia automática desactivada');
+  }
+});
+// si la app se queda abierta varios días, la copia se repite al cambiar de día
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden && ABK.handle && ABK.perm==='granted' && ABK.last!==todayKey()) setTimeout(abkWrite, 5000);
+});
 $('#s-bkimp').onclick = ()=> pickFile('.json', async txt=>{
   let d = null;
   try{ d = JSON.parse(txt); }catch(err){}
@@ -6009,6 +6111,7 @@ new MutationObserver(()=>{
   onLocalChange = syncSoon;   // cada guardado local dispara el envío
   render();
   startSync();
+  abkInit();
   // enlace de invitación (#unir=URL~código): conecta este dispositivo a la sala compartida
   const m = /^#unir=([^~]+)~(.+)$/.exec(location.hash||'');
   if(m){
