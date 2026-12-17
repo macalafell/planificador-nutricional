@@ -744,6 +744,24 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
 .pwm li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pwm li b{font-weight:600;white-space:nowrap}
 .pwm li.man span{color:var(--mp)}
+.ckl{list-style:none;margin:0;padding:0}
+.pwm .ckl li{display:block;padding:5px 0;border-top:1px dashed var(--line)}
+#ck-scope button.on{background:var(--tx);color:var(--ink)}
+.pwm .ckl li:first-child{border-top:0}
+.ckl .ckr{display:flex;gap:8px;font-size:13px;line-height:1.45}
+.ckl .ckr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ckl .ckr b{font-weight:700;white-space:nowrap}
+.ckbar{display:flex;height:5px;border-radius:3px;overflow:hidden;margin:4px 0 3px;background:var(--surf2)}
+.ckbar i{display:block;height:100%}
+.ckp{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:var(--tx3)}
+.ckp em{font-style:normal;white-space:nowrap}
+.ckp em i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:0}
+.ckp em b{color:var(--tx2);font-weight:600}
+.ckleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--tx2);margin-top:10px}
+.ckleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.ckwk{grid-column:1/-1}
+.ckwk .ckl{columns:2 280px;column-gap:28px}
+.ckwk .ckl li{break-inside:avoid}
 .pwm .none{font-size:12.5px;color:var(--tx3);font-style:italic}
 .pwf{display:flex;gap:6px;padding:10px 14px 13px;margin-top:auto;border-top:1px solid var(--line)}
 .pwf .btn{flex:1}
@@ -815,7 +833,7 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
     <div><div class="eyebrow">Planificación</div><h2 class="plantitle" id="d-plantitle">Menús del día</h2></div>
     <div class="sp"></div>
     <div class="seg" id="d-mode" role="tablist" aria-label="Vista de planificación">
-      <button data-pm="dia" role="tab">Vista día</button><button data-pm="semana" role="tab">Vista semana</button>
+      <button data-pm="dia" role="tab">Vista día</button><button data-pm="semana" role="tab">Vista semana</button><button data-pm="cocinar" role="tab">Cocinar</button>
     </div>
   </div>
 
@@ -1159,7 +1177,7 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
   </div>
 
   <div class="foot">
-    <b style="color:var(--tx2)">NUTRI</b> — planificador de dieta con periodización de hidratos. <span class="num" id="appver">Versión 1.5 · 13/12 18:30</span><br>
+    <b style="color:var(--tx2)">NUTRI</b> — planificador de dieta con periodización de hidratos. <span class="num" id="appver">Versión 1.6 · 17/12</span><br>
     Metabolismo basal por Harris-Benedict revisada (Roza &amp; Shizgal, 1984). Los valores son una estimación:
     ajústalos contra tu peso, tu rendimiento y, si puedes, el criterio de un dietista deportivo.<br>
     En iPhone: abre este archivo en Safari → Compartir → Añadir a pantalla de inicio.
@@ -4554,7 +4572,7 @@ async function clearAutoWeek(anchor){
 $('#w-clearauto').onclick = async ()=>{ if(await clearAutoWeek(weekAnchor)) renderWeek(); };
 
 /* ═══════════════ v1.5 · PLANIFICACIÓN: VISTA DÍA / VISTA SEMANA ═══════════════ */
-let planMode = (()=>{ try{ return localStorage.getItem('carga.planview')==='semana' ? 'semana' : 'dia'; }catch(e){ return 'dia'; } })();
+let planMode = (()=>{ try{ const v = localStorage.getItem('carga.planview'); return (v==='semana'||v==='cocinar') ? v : 'dia'; }catch(e){ return 'dia'; } })();
 function setPlanMode(m){
   planMode = m;
   try{ localStorage.setItem('carga.planview', m); }catch(e){}
@@ -4562,13 +4580,13 @@ function setPlanMode(m){
   try{ window.scrollTo(0,0); }catch(e){}
 }
 function applyPlanMode(){
-  const wk = planMode==='semana' && !editing;
+  const wk = (planMode==='semana' || planMode==='cocinar') && !editing, ck = wk && planMode==='cocinar';
   $('#d-planbar').style.display = editing ? 'none' : '';
   $('#d-dayview').style.display = wk ? 'none' : '';
   $('#d-weekview').style.display = wk ? '' : 'none';
-  $$('#d-mode button').forEach(b=>{ const on = b.dataset.pm===(wk?'semana':'dia'); b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  $('#d-plantitle').textContent = wk ? 'Menús de la semana' : 'Menús del día';
-  if(wk) renderPlanWeek();
+  $$('#d-mode button').forEach(b=>{ const on = b.dataset.pm===(ck?'cocinar':wk?'semana':'dia'); b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  $('#d-plantitle').textContent = ck ? 'Qué cocinar' : wk ? 'Menús de la semana' : 'Menús del día';
+  if(ck) renderPlanCook(); else if(wk) renderPlanWeek();
   return wk;
 }
 $('#d-mode').addEventListener('click', e=>{ const b = e.target.closest('button[data-pm]'); if(b) setPlanMode(b.dataset.pm); });
@@ -4649,6 +4667,88 @@ function renderPlanWeek(){
     </div>
     <div class="pwgrid">${cards}</div>`;
 }
+
+/* ═══════════════ v1.6 · PLANIFICACIÓN: VISTA COCINAR ═══════════════
+   Suma los gramos de todas las personas por alimento (por comida y día, o por semana)
+   y dice qué parte es de cada una. Las comidas fuera (entradas manuales) no se cocinan. */
+let cookScope = (()=>{ try{ return localStorage.getItem('carga.cookscope')==='semana' ? 'semana' : 'dia'; }catch(e){ return 'dia'; } })();
+function cookPct(gs){
+  const tot = gs.reduce((a,b)=>a+b,0); if(!(tot>0)) return gs.map(()=>0);
+  const raw = gs.map(g=>g*100/tot), fl = raw.map(Math.floor);
+  let rest = 100 - fl.reduce((a,b)=>a+b,0);
+  raw.map((r,i)=>[r-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{ if(rest>0){ fl[i]++; rest--; } });
+  return fl;
+}
+function cookAdd(map, it){
+  const f = foodOf(it); if(!f) return;
+  let r = map.get(f.id ?? it.id);
+  if(!r){ r = {f, gs: PEOPLE.map(()=>0)}; map.set(f.id ?? it.id, r); }
+  PEOPLE.forEach((p,i)=>{ r.gs[i] += gOf(it, p.id); });
+}
+function cookList(map, abc){
+  const rows = [...map.values()].filter(r=>r.gs.some(g=>g>0));
+  if(abc) rows.sort((x,y)=>x.f.n.localeCompare(y.f.n,'es'));
+  if(!rows.length) return '';
+  return `<ul class="ckl">${rows.map(r=>{
+    const tot = r.gs.reduce((a,b)=>a+b,0), u = unitText(r.f, tot), pc = cookPct(r.gs);
+    const who = PEOPLE.map((p,i)=>({p, g:r.gs[i], pc:pc[i]})).filter(x=>x.g>0);
+    const parts = multi() ? `<div class="ckbar">${who.map(x=>`<i style="width:${x.g*100/tot}%;background:${x.p.color}"></i>`).join('')}</div>
+      <div class="ckp">${who.map(x=>`<em><i style="background:${x.p.color}"></i>${esc(x.p.name)} <b>${x.pc} %</b> · ${n0(x.g)} g</em>`).join('')}</div>` : '';
+    return `<li><div class="ckr"><span title="${esc(r.f.n)}">${esc(r.f.n)}</span><b>${n0(tot)} g${u?' · '+u.replace(/^≈\s*/,''):''}</b></div>${parts}</li>`;
+  }).join('')}</ul>`;
+}
+function renderPlanCook(){
+  const days = weekDays(curDate), today = todayKey();
+  const m = dateOf(days[0]), su = dateOf(days[6]);
+  let body = '';
+  if(cookScope==='semana'){
+    const map = new Map(); let nm = 0;
+    for(const k of days){ const d = getDay(k); for(const s of SLOTS) d.meals[s.k].forEach(it=>{ if(isManual(it)) nm++; else cookAdd(map, it); }); }
+    const li = cookList(map, true);
+    body = `<div class="pwd ckwk"><div class="pwh"><div class="row"><span class="dn">Toda la semana</span><span class="dd">${map.size} alimentos</span></div></div>
+      <div class="pwm">${li || '<div class="none">No hay nada planificado esta semana</div>'}
+      ${nm?`<div class="sm mut3" style="margin-top:8px">${nm} ${nm>1?'comidas fuera no cuentan':'comida fuera no cuenta'}.</div>`:''}</div></div>`;
+  } else {
+    body = days.map(k=>{
+      const d = getDay(k);
+      const meals = SLOTS.map(s=>{
+        const items = d.meals[s.k]; if(!items.length) return '';
+        const map = new Map(), man = [];
+        items.forEach(it=>{ if(isManual(it)) man.push(it.n||'Comida fuera'); else cookAdd(map, it); });
+        const tn = mealTplName(items, s.k), li = cookList(map);
+        return `<div class="pwm"><div class="mt">${s.n}</div>
+          ${tn?`<div class="tpln" title="Comida guardada">★ ${esc(tn)}</div>`:''}
+          ${li}${man.length?`<div class="none">${man.map(esc).join(', ')} · fuera</div>`:''}</div>`;
+      }).join('');
+      return `<div class="pwd ${k===today?'today':''}" data-k="${k}">
+        <div class="pwh"><div class="row"><span class="dn">${DOW[dateOf(k).getDay()]}</span><span class="dd">${shortDate(k)}</span></div></div>
+        ${meals || '<div class="pwm"><div class="none">Sin planificar</div></div>'}
+        <div class="pwf"><button class="btn sm gho" data-pa="open" data-k="${k}">Abrir y editar</button></div>
+      </div>`;
+    }).join('');
+  }
+  $('#d-weekview').innerHTML = `
+    <div class="card">
+      <div class="hd">
+        <div><div class="eyebrow">Semana ${isoWeek(days[0])} · ${multi()?'total de '+PEOPLE.length+' personas':'cantidades a cocinar'}</div>
+          <h2 style="font-size:19px">${m.getDate()} ${MONTH[m.getMonth()].slice(0,3)} — ${su.getDate()} ${MONTH[su.getMonth()].slice(0,3)}</h2></div>
+        <div class="sp"></div>
+        <div class="dnav">
+          <button class="ico" data-pa="prev" title="Semana anterior">‹</button>
+          <button class="ico" data-pa="now" style="width:auto;padding:0 12px;font-size:12.5px;font-weight:600">Esta semana</button>
+          <button class="ico" data-pa="next" title="Semana siguiente">›</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="pwtool">
+          <div class="seg" id="ck-scope"><button data-pa="cscope" data-v="dia" class="${cookScope==='dia'?'on':''}">Por comida</button><button data-pa="cscope" data-v="semana" class="${cookScope==='semana'?'on':''}">Toda la semana</button></div>
+        </div>
+        <div class="sm mut3" style="margin-top:10px">Gramos totales que hay que cocinar sumando a todas las personas${multi()?', y qué parte del total es de cada una':''}. Las comidas fuera no se cuentan.</div>
+        ${multi()?`<div class="ckleg">${PEOPLE.map(p=>`<span><i style="background:${p.color}"></i>${esc(p.name)}</span>`).join('')}</div>`:''}
+      </div>
+    </div>
+    <div class="pwgrid">${body}</div>`;
+}
 $('#d-weekview').addEventListener('click', async e=>{
   const b = e.target.closest('[data-pa]'); if(!b || b.disabled) return;
   const a = b.dataset.pa, k = b.dataset.k || b.closest('[data-k]')?.dataset.k;
@@ -4656,6 +4756,7 @@ $('#d-weekview').addEventListener('click', async e=>{
   if(a==='next'){ curDate = shiftKey(curDate, 7); return render(); }
   if(a==='now'){ curDate = todayKey(); return render(); }
   if(a==='open'){ curDate = k; return setPlanMode('dia'); }
+  if(a==='cscope'){ cookScope = b.dataset.v; try{ localStorage.setItem('carga.cookscope', cookScope); }catch(e){} return render(); }
   if(a==='load'){ dayOf(k, CFG.active).load = b.dataset.l; const d = getDay(k); for(const s of SLOTS) if(d.meals[s.k].length) solveAll(d.meals[s.k], k, s.k); saveDays(); return render(); }
   if(a==='clearauto'){ if(await clearAutoWeek(curDate)) render(); return; }
   if(!await pantryGate()) return;
