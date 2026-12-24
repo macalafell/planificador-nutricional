@@ -547,7 +547,7 @@ details.help b{color:var(--tx)}
   /* oscuro (por defecto) */
   --ink:#0C0F14; --surf:#151A21; --surf2:#1B2129; --surf3:#232B35;
   --line:#252D38; --line2:#35404D;
-  --tx:#EEF1F5; --tx2:#A3AEBD; --tx3:#6E7A8A;
+  --tx:#EEF1F5; --tx2:#A9B4C2; --tx3:#8995A5;
   --mp:#5AB0FF; --mc:#FFB020; --mg:#B18CFF;
   --alta:#FF7A59; --media:#2FD3A7; --baja:#7C9CFF;
   --ok:#2FD3A7; --warn:#FFC857; --bad:#FF6B6B;
@@ -559,10 +559,10 @@ details.help b{color:var(--tx)}
   --sh:0 1px 2px rgba(16,24,40,.05),0 6px 20px -10px rgba(16,24,40,.14);
   --ink:#F4F6F9; --surf:#FFFFFF; --surf2:#F6F8FA; --surf3:#ECEFF3;
   --line:#E4E8EE; --line2:#CBD2DC;
-  --tx:#111827; --tx2:#4B5563; --tx3:#8A94A3;
+  --tx:#111827; --tx2:#4B5563; --tx3:#636D7B;
   --mp:#2F80ED; --mc:#E58A00; --mg:#8B5CF6;
   --alta:#F0613C; --media:#12A982; --baja:#5B7BEA;
-  --ok:#12A982; --warn:#C98500; --bad:#E5484D;
+  --ok:#0A7C5E; --warn:#8F5E00; --bad:#CB2F36;
   --acc:#FFA51F; --acc-ink:#1F1300; --accSoft:rgba(255,165,31,.14);
   --glass:rgba(244,246,249,.82);
   color-scheme:light;
@@ -710,6 +710,9 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
 .modal .box{border-radius:18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
 .modal .box .bh{background:var(--surf)}
 .toast{background:var(--tx);color:var(--ink);border:0;border-radius:12px;font-weight:600}
+.toast{width:max-content}
+.toast.act.on{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 8px 6px 18px}
+.toast button{background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:0 10px;cursor:pointer}
 .scroller{border-radius:14px}
 .fdb th{background:var(--surf2)}
 .foot{border-top-color:var(--line)}
@@ -785,6 +788,52 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
   .brand::before{width:26px;height:26px;border-radius:8px;background-size:15px,auto}
 }
 
+
+/* ═══════════════ v1.7 · repaso visual ═══════════════ */
+/* selección: siempre se lee, en claro y en oscuro */
+.seg.mini button{font-size:12px;letter-spacing:0}
+.seg.mini button.on{background:var(--tx);color:var(--ink)}
+.seg button.on[data-l],.seg button.on[data-l=media]{color:#0B1013}
+/* etiquetas de carga en Plantillas: el gris de .tn span las dejaba ilegibles */
+.tchips{font-size:11.5px}
+.tchip,.tmpl .tn span.tchip,.tag{display:inline-block;font-size:11px;color:#0B1013;overflow:visible}
+.tchip.any,.tmpl .tn span.tchip.any{color:var(--tx2)}
+/* textos pequeños */
+.wd .wdok,table.foods .fsub{font-size:11px;letter-spacing:0}
+.proflabs span{white-space:nowrap}
+.tmpl .tn span,.prow .tn span{font-size:12px}
+:root[data-theme=light] .pwm .tpln{color:#7D4B00}
+:root[data-theme=light] .tgrid .c-p b,:root[data-theme=light] .cellp{color:#1F66C7}
+:root[data-theme=light] .tgrid .c-c b,:root[data-theme=light] .cellc{color:#A35F00}
+:root[data-theme=light] .tgrid .c-g b,:root[data-theme=light] .cellg{color:#7442DB}
+:root[data-theme=light] .gcell label span,:root[data-theme=light] .mchips .chip>span[style*=color],:root[data-theme=light] #s-modebox .fld>span:first-child,:root[data-theme=light] .tdetail th[style*=color]{filter:brightness(.66)}
+/* deslizador de ajuste: carril neutro (el del navegador salía casi negro en claro) */
+input[type=range]{-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--line2)}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--line2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--acc);border:3px solid var(--surf);box-shadow:0 1px 5px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--acc);border:3px solid var(--surf);box-shadow:0 1px 5px rgba(0,0,0,.35)}
+#v-alimentos .fdb thead th:nth-child(2){text-align:left}
+/* Semana: bloques y acciones en dos filas, sin columna suelta */
+.wkacts{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.wkacts .dactions{margin-top:0}
+.cols2>*,.cols3>*,.cols4>*{min-width:0}
+@media(max-width:660px){
+  .proflabs span{font-size:10.5px} .proflabs b{font-size:11px}
+  .wkacts>*{width:100%}
+  #v-alimentos .hd .dactions{width:100%} .dactions>#f-pantry{grid-column:auto}
+  .dactions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wkacts .dactions .dgr{grid-column:1/-1;order:3} .wkacts .dactions #w-genall{grid-column:auto}
+  button.btn.sm,.pwh .seg button{min-height:40px}
+  .pwm .mt button{min-width:40px;min-height:36px;font-size:17px;margin:-7px -8px -7px 0}
+  .dactions .dsub .btn{padding-left:6px;padding-right:6px;font-size:12.5px;min-width:0}
+  .pwtool>.btn{flex:1 1 auto} .pwtool>.sp{display:none} .pwtool>.seg{width:100%}
+  /* plantillas y personas: el texto arriba y los botones debajo, a partes iguales */
+  .tmpl .tn{flex:1 0 100%;min-width:0}
+  .prow .tn{flex:1 1 0;min-width:0}
+  .prow::after{content:'';order:1;flex-basis:100%;height:0}
+  .prow button.btn{order:2}
+}
 </style>
 </head>
 
@@ -928,7 +977,7 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
       <div class="wk" id="w-grid"></div>
 
       <hr class="sep">
-      <div class="row">
+      <div class="wkacts">
         <div>
           <div class="eyebrow" style="margin-bottom:6px">Aplicar bloque de cargas</div>
           <div class="row" style="gap:6px">
@@ -938,9 +987,8 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
             <button class="btn sm" data-blk="M,M,M,M,M,M,M" title="Todos los días media">Medio</button>
           </div>
         </div>
-        <div class="sp"></div>
-        <div class="dactions" style="margin-top:0;flex:1;min-width:220px">
-          <button class="btn" id="w-genall">Generar los 7 menús</button>
+        <div class="dactions">
+          <button class="btn pri" id="w-genall">Generar los 7 menús</button>
           <button class="btn gho dgr" id="w-clearauto">Eliminar menús autogenerados</button>
           <button class="btn" id="w-xls">Exportar semana</button>
         </div>
@@ -1148,7 +1196,10 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
         <b>Recetas coherentes:</b> desayunos y meriendas son dulces (cereales o avena con leche o yogur, fruta, frutos secos, miel)
         o salados (tostada con aceite, tomate, huevo, jamón o queso), sin mezclar ambos. Comida y cena llevan una sola proteína,
         una guarnición de hidratos, verdura, aceite y como mucho un extra graso; el pan o la fruta de postre pueden sumarse
-        como acompañamiento.<br><br>
+        como acompañamiento. Desayuno y merienda llevan siempre algo de proteína.<br><br>
+        <b>Raciones habituales:</b> el motor reparte dentro de raciones normales (unos 300 g de patata o arroz cocido, 60 g de pan
+        con el plato, una pieza de fruta, 100 g o más de carne o pescado) y solo las amplía si la comida se queda corta.
+        Al generar se prueban varias recetas y se elige una que cuadre. Si pones un máximo propio en Alimentos, manda ese.<br><br>
         El motor busca los gramos que minimizan el error ponderado en proteína, hidratos, grasa y kcal a la vez,
         con gramos nunca negativos y respetando los topes. Con 4/4/9 los macros y las kcal cuadran siempre;
         con las kcal de la base pueden aparecer pequeñas diferencias donde el Excel original era incoherente.
@@ -1177,7 +1228,7 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
   </div>
 
   <div class="foot">
-    <b style="color:var(--tx2)">NUTRI</b> — planificador de dieta con periodización de hidratos. <span class="num" id="appver">Versión 1.6 · 17/12</span><br>
+    <b style="color:var(--tx2)">NUTRI</b> — planificador de dieta con periodización de hidratos. <span class="num" id="appver">Versión 1.7 · 24/12</span><br>
     Metabolismo basal por Harris-Benedict revisada (Roza &amp; Shizgal, 1984). Los valores son una estimación:
     ajústalos contra tu peso, tu rendimiento y, si puedes, el criterio de un dietista deportivo.<br>
     En iPhone: abre este archivo en Safari → Compartir → Añadir a pantalla de inicio.
@@ -1186,7 +1237,7 @@ table.foods tr:hover td{background:color-mix(in srgb,var(--surf2) 70%,transparen
 
 </main>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal" id="modal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="mo-t"><div class="bh"><h3 id="mo-t" style="font-size:15px">—</h3><div class="sp"></div><button class="ico" id="mo-x" aria-label="Cerrar">×</button></div><div class="bb" id="mo-b"></div></div></div>
 <input type="file" id="filein" style="display:none" accept=".json,.csv,text/csv,application/json">
 
@@ -3058,7 +3109,7 @@ function mealTargets(k, slot, pid){
   const p = T.p * (pct.p[slot]||0)/100;
   const c = T.c * (pct.c[slot]||0)/100;
   const g = T.g * (pct.g[slot]||0)/100;
-  return {p, c, g, kcal: 4*p + 4*c + 9*g, kcalRef: T.kcal * (pct.kcal[slot]||0)/100, pid};
+  return {p, c, g, kcal: 4*p + 4*c + 9*g, kcalRef: T.kcal * (pct.kcal[slot]||0)/100, pid, slot};
 }
 /* Objetivos de todas las personas para una comida */
 const allTargets = (k, slot)=>PEOPLE.map(p=>mealTargets(k, slot, p.id));
@@ -3196,6 +3247,53 @@ function minFor(f, item, esc_){
   const lo = (f.min!=null && f.min>0) ? +f.min : Math.max(lo0 * (esc_==null ? 1 : esc_), floor);
   return Math.min(lo, hi);
 }
+/* ─────────── raciones habituales (v1.7) ───────────
+   maxFor es el tope absoluto; la ración habitual es lo que se sirve en un plato normal. El motor reparte
+   primero dentro de ella y solo la supera, por pasos, si la comida se queda corta (una lista hecha a mano
+   con pocos alimentos). El generador no la supera nunca: añade un acompañamiento o prueba otra receta.
+   [patrón, desayuno/merienda, comida/cena] */
+const RACION = [
+  [/^pan de molde/, 90, 60],
+  [/^pan\b/, 100, 60],
+  [/^(arroz.*(hervido|cocido)|patata|boniato|batata|pasta.*cocida|quinoa cocida)/, 300, 300],
+  [/^(avena|harina de avena|crema de arroz)/, 80, 80],
+  [/^(copos|cereal|muesli|granola)/, 70, 70],
+  [/^tortitas? de (arroz|maiz)/, 36, 36],
+  [/^(leche|bebida de|bebida vegetal)/, 250, 250],
+  [/^requeson/, 150, 150],
+  [/^(yogur|kefir|skyr|queso fresco batido)/, 250, 250],
+  [/^huevo/, 110, 165],
+  [/^(jamon|pechuga de pavo en lonchas|fiambre|lomo embuchado|cecina|salmon ahumado)/, 60, 80],
+  [/^queso/, 50, 60],
+  [/^(nueces|almendra|anacardo|avellana|pistacho|cacahuete|frutos secos)/, 30, 30]
+];
+function racion(f, slot, kcal){
+  const main = slot==='com' || slot==='cen', ri = roleInfo(f), nm = normC(f.n), c = catOf(f);
+  let q = 0;
+  for(const [rx, a, b] of RACION) if(rx.test(nm)){ q = main ? b : a; break; }
+  if(!q){
+    if(c==='legume') q = kcalPerG(f) > 2.5 ? 90 : 300;          // en seco o cocida
+    else if(ri.role==='f') q = 200;
+    else if(ri.role==='c' && kcalPerG(f) > 2.5) q = 110;        // pasta, arroz, cuscús o quinoa en seco
+    else if(ri.role==='p' && f.p < 0.5) q = main ? 200 : 100;
+    else return Infinity;
+  }
+  // quien come más se sirve más
+  return q * Math.max(1, Math.min(1.35, kcal / ({des:550, mer:300}[slot] || 950)));
+}
+/* Tope al calcular: el que pone el usuario manda siempre; si no, la ración habitual por el nivel de holgura */
+function capFor(f, item, slot, kcal, nivel){
+  const hi = maxFor(f, item);
+  if(!CFG.culinary || !slot || (item && item.max>0) || f.max>0) return hi;
+  return Math.min(hi, racion(f, slot, kcal) * nivel);
+}
+/* La proteína principal del plato no baja de 100 g (70 g si acompaña a un plato de legumbre) */
+const RX_MAINP = /^(atun|salmon(?! ahumado)|bonito|caballa|sardina)/;
+function esPrincipal(f){ return roleInfo(f).role==='p' && f.p < 0.5 && (catOf(f)==='p' || RX_MAINP.test(normC(f.n))); }
+/* Mínimos en desayuno y merienda: un bol no se hace con 50 g de queso batido ni se añaden 5 g de chocolate */
+const RACION_MIN = [[/^(leche|bebida de|bebida vegetal)/, 150], [/^(yogur|kefir|skyr|queso fresco batido)/, 100], [/^requeson/, 80], [/^(chocolate|mermelada|confitura|miel)/, 10]];
+function minDesayuno(f){ const nm = normC(f.n), r = RACION_MIN.find(x=>x[0].test(nm)); return r ? r[1] : 0; }
+let RACION_ESTRICTA = false;          // la activa el generador mientras prueba recetas
 const minScale = kcal => Math.max(0.4, Math.min(1, kcal/700));
 function foodOf(item){ return FMAP.get(item.id) || null; }
 function pantry(){ return FOODS.filter(f=>f.pantry); }
@@ -3219,8 +3317,19 @@ function errOf(x, A, t, w){
   return e;
 }
 
-/* Reparte los gramos de UNA persona sobre la lista de alimentos de la comida */
+/* Reparte los gramos de UNA persona sobre la lista de alimentos de la comida. Primero con raciones habituales;
+   si se queda claramente corta, amplía las raciones poco a poco hasta el tope de cada alimento. */
 function solveMeal(items, tgt, pid){
+  let sm;
+  for(const nivel of [1, 1.2, 1.45, 99]){
+    sm = solveWith(items, tgt, pid, nivel);
+    if(RACION_ESTRICTA || !CFG.culinary || !tgt.slot) break;
+    const d = diagnose(tgt, sm.tot);
+    if(d.kcal <= d.kTol && d.c <= 2*d.tol && d.p <= 2*d.tol) break;
+  }
+  return sm;
+}
+function solveWith(items, tgt, pid, nivel){
   const w = weights(tgt);
   const T = [tgt.p, tgt.c, tgt.g, tgt.kcal];
   const free = [], fixed = [];
@@ -3255,8 +3364,15 @@ function solveMeal(items, tgt, pid){
   }
 
   const A = work.map(o=>vecOf(o.f));
-  const hi = work.map(o=>maxFor(o.f, o.it));
-  const lo = work.map(o=>minFor(o.f, o.it, minScale(tgt.kcal)));
+  const hi = work.map(o=>capFor(o.f, o.it, tgt.slot, tgt.kcal, nivel));
+  const plato = CFG.culinary && (tgt.slot==='com' || tgt.slot==='cen') && tgt.p >= 22;
+  const conLegumbre = plato && items.some(it=>{ const f = !isManual(it) && foodOf(it); return f && catOf(f)==='legume'; });
+  const lo = work.map((o,i)=>{
+    let l = minFor(o.f, o.it, minScale(tgt.kcal));
+    if(CFG.culinary && (tgt.slot==='des' || tgt.slot==='mer') && !(o.f.min>0)) l = Math.max(l, minDesayuno(o.f));
+    if(plato && !(o.f.min>0) && esPrincipal(o.f)) l = Math.max(l, conLegumbre ? 70 : 100);
+    return Math.min(l, hi[i]);
+  });
   const n = A.length;
   if(n===0) return mealSummary(items, pid);
 
@@ -3284,8 +3400,8 @@ function solveMeal(items, tgt, pid){
     }
     if(moved < 1e-7) break;
   }
-  // por unidades de cocina; la fruta admite media pieza (media manzana en una merienda pequeña)
-  const stI = work.map(o=>{ const u = unitOf(o.f); return u ? (roleInfo(o.f).role==='f' ? u.g/2 : u.g) : st; });
+  // por unidades de cocina: huevos, rebanadas y piezas de fruta enteras
+  const stI = work.map(o=>{ const u = unitOf(o.f); return u ? u.g : st; });
   const hiR = hi.map((h,i)=>Math.max(stI[i], Math.floor(h/stI[i])*stI[i]));
   const loR = lo.map((l,i)=>Math.min(hiR[i], Math.ceil(l/stI[i])*stI[i]));
   x = x.map((v,i)=>Math.min(hiR[i], Math.max(loR[i], Math.round(v/stI[i])*stI[i])));
@@ -3380,7 +3496,8 @@ function suggestFoods(tgts, sums, exclude, limit, slot, items, style){
     if(slot && !slotFit(f, slot)) continue;
     if(slot && items && !fitsMeal(f, slot, items, style)) continue;
     if(CFG.culinary && ANCHOR.has(roleInfo(f).role)) continue;
-    const v = vecOf(f), cap = maxFor(f, null), lo = minFor(f, null, minScale(tgts.reduce((a,t)=>a+t.kcal,0)/(tgts.length||1)));
+    const kMed = tgts.reduce((a,t)=>a+t.kcal,0)/(tgts.length||1);
+    const v = vecOf(f), cap = capFor(f, null, slot, kMed, 1), lo = Math.min(cap, minFor(f, null, minScale(kMed)));
     let tot = 0, gs = [], util = false;
     for(const o of ctx){
       let num=0, den=0;
@@ -3411,8 +3528,9 @@ function autoFill(items, k, slot, maxAdd, avoid, style){
   let sums = solveAll(items, k, slot);
   const cap = maxAdd==null ? Math.max(1, CFG.maxf - items.length) : Math.max(0, maxAdd);
   let added = 0;
+  const no = [];
   while(anyOff(tgts, sums) && added < cap){
-    const ids = items.map(i=>i.id);
+    const ids = items.map(i=>i.id).concat(no);
     let s = avoid && avoid.size ? suggestFoods(tgts, sums, ids.concat([...avoid]), 1, slot, items, style) : [];
     if(!s.length) s = suggestFoods(tgts, sums, ids, 1, slot, items, style);
     if(!s.length) break;
@@ -3422,7 +3540,11 @@ function autoFill(items, k, slot, maxAdd, avoid, style){
     items.push(it);
     sums = solveAll(items, k, slot);
     added++;
-    if(totalOff(tgts, sums) >= antes - 0.5) break;
+    // si no mejora, se quita (antes se quedaba en el plato sin aportar) y se prueba con otro
+    if(totalOff(tgts, sums) >= antes - 0.5){
+      items.pop(); sums = solveAll(items, k, slot); added--; no.push(s[0].f.id);
+      if(no.length >= 4) break;
+    }
   }
   // quita los que se quedan a 0 g para todo el mundo y no están fijados (nunca los manuales)
   for(let i=items.length-1;i>=0;i--){
@@ -3518,6 +3640,7 @@ function fitsMeal(f, slot, items, style){
       if((SWEET_CATS.has(c) && c!=='sweet') || c==='nut') return false;
       if(c==='sweet' && has('savp','oil','tomato','avo','olive')) return false;
       if(c==='dairy' && !/^(leche|bebida)/.test(normC(f.n))) return false;   // café con leche sí; yogur con jamón no
+      if(c==='white' && !have.some(h=>/^huevo/.test(h.n))) return false;     // claras solo para alargar un revuelto
     }
     // aceite, tomate y aguacate solo encima de una tostada
     if((c==='oil' || c==='tomato' || c==='avo') && !has('bread')) return false;
@@ -3551,6 +3674,7 @@ function isBase(f, slot, style){
 }
 /* Completa un desayuno/merienda para que sea un plato reconocible:
    cereales con leche o yogur, tostada con algo encima */
+const PROT_BREAK = new Set(['savp','dairy','powder','white']);
 function completeBreak(items, pool, used, fits, fresh, style){
   if(!CFG.culinary || items.length >= CFG.maxf) return;
   const cats = items.filter(it=>!isManual(it) && FMAP.has(it.id)).map(it=>catOf(FMAP.get(it.id)));
@@ -3565,6 +3689,12 @@ function completeBreak(items, pool, used, fits, fresh, style){
   if(hasBowl && !cats.includes('dairy')) pick(f=>catOf(f)==='dairy');
   if(cats.includes('bread') && style==='salado' && !cats.some(c=>['oil','tomato','avo','savp'].includes(c))){
     pick(f=>catOf(f)==='tomato') ; pick(f=>catOf(f)==='oil');
+  }
+  // siempre algo de proteína: jamón, queso, huevo o atún en la tostada; leche, yogur o similar en lo dulce
+  const now = items.filter(it=>!isManual(it) && FMAP.has(it.id)).map(it=>catOf(FMAP.get(it.id)));
+  if(!now.some(c=>PROT_BREAK.has(c))){
+    if(style==='salado') pick(f=>catOf(f)==='savp');
+    else pick(f=>catOf(f)==='dairy') || pick(f=>catOf(f)==='powder');
   }
   if(cats.includes('bread') && style==='dulce' && !cats.some(c=>['sweet','nutb','choc'].includes(c)))
     pick(f=>['sweet','nutb'].includes(catOf(f)));
@@ -3622,12 +3752,84 @@ function generateMeal(items, k, slot, avoid){
     }
   }
   delete TPLUSED[k+'|'+slot];
+  keepLock();
+  if(!CFG.culinary) return buildMeal(items, k, slot, avoid);
+  /* v1.7: se prueban varias recetas y se queda la primera que cuadra con raciones normales
+     (o la mejor de todas). Elegir una sola al azar y estirar los gramos daba 400 g de patata. */
+  const base = clone(items), ayer = platosDe(k, slot);
+  let best = null, bestN = Infinity;
+  RACION_ESTRICTA = true;
+  try{
+    // desayuno y merienda: la base (pan, avena, cereal, tortitas) se sortea antes, para que no gane siempre la que mejor cuadra
+    const bases = basesDe(base, k, slot, avoid);
+    const vale = bases.length ? 0.25 : 0.28;
+    for(let i=0; i<INTENTOS; i++){
+      if(bases.length && i%10===0 && i>0 && bestN < 0.6) break;      // con esa base sale algo razonable: no se cambia
+      items.length = 0; clone(base).forEach(it=>items.push(it));
+      const nota = notaMenu(items, k, slot, buildMeal(items, k, slot, avoid, bases[Math.floor(i/10) % bases.length]), ayer, avoid);
+      if(nota < bestN){ bestN = nota; best = items.slice(); }
+      if(nota < vale) break;
+    }
+  } finally { RACION_ESTRICTA = false; }
+  items.length = 0; best.forEach(it=>items.push(it));
+  return PEOPLE.map(p=>mealSummary(items, p.id));
+}
+const INTENTOS = 30;
+/* Bases posibles de un desayuno o merienda, barajadas; al final las de ayer en esa franja o las ya usadas hoy.
+   Vacío si no toca (comida y cena, o si lo fijado ya trae base). */
+function basesDe(items, k, slot, avoid){
+  if(slot!=='des' && slot!=='mer') return [];
+  const st = styleOf(items), pool = candidatePool().filter(f=>slotFit(f, slot));
+  if(items.some(it=>{ const f = !isManual(it) && foodOf(it); return f && isBase(f, slot); })) return [];
+  const ay = isScratch(k) ? null : DAYS[shiftKey(k, -1)], vistos = new Set(avoid || []);
+  ((ay && ay.meals && ay.meals[slot]) || []).forEach(it=>vistos.add(it.id));
+  const salado = pool.some(f=>catOf(f)==='savp');
+  // en un día de carga alta, 4 tortitas no son base para 110 g de hidratos: la ración debe dar al menos un tercio
+  const ts = allTargets(k, slot), cMed = ts.reduce((a,t)=>a+t.c,0)/ts.length, kMed = ts.reduce((a,t)=>a+t.kcal,0)/ts.length;
+  const todas = pool.filter(f=>isBase(f, slot, st) && (catOf(f)!=='bread' || salado) && fitsMeal(f, slot, items, st));
+  const dan = todas.filter(f=>capFor(f, null, slot, kMed, 1)*f.c >= 0.35*cMed);
+  return (dan.length ? dan : todas).map(f=>({f, o:Math.random() + (vistos.has(f.id) ? 1 : 0)})).sort((a,b)=>a.o-b.o).map(x=>x.f);
+}
+/* Proteína y guarnición de la comida y la cena del día anterior, para no repetir plato dos días seguidos */
+function platosDe(k, slot){
+  const s = new Set(); if(isScratch(k) || (slot!=='com' && slot!=='cen')) return s;
+  const d = DAYS[shiftKey(k, -1)]; if(!d) return s;
+  for(const sl of ['com','cen']) for(const it of (d.meals && d.meals[sl]) || []){
+    const f = !isManual(it) && foodOf(it); if(f && (esPrincipal(f) || isBase(f, sl))) s.add(it.id);
+  }
+  return s;
+}
+/* Nota de una receta: 0 es perfecta. Suma el desvío de macros de quien peor queda y lo que no tiene sentido en el plato. */
+function notaMenu(items, k, slot, sums, ayer, avoid){
+  let peor = 0;
+  const pc = dayOf(k, CFG.active).load==='alta' ? 3 : 2;      // en carga alta pesan más los hidratos
+  allTargets(k, slot).forEach((t,i)=>{
+    const a = sums[i].tot, rel = (x,min)=>x/Math.max(min, 1);
+    const dp = a.p - t.p, dg = a.g - t.g;
+    peor = Math.max(peor, pc*rel(Math.abs(a.c-t.c), Math.max(t.c, 25)) + 2*rel(Math.abs(a.kcal-t.kcal), t.kcal)
+      + rel(dp<0 ? -dp : dp/2, Math.max(t.p, 20)) + rel(Math.abs(dg)/2, Math.max(t.g, 12)));
+  });
+  const fs = items.filter(it=>!isManual(it) && FMAP.has(it.id)).map(it=>FMAP.get(it.id)), cats = fs.map(catOf);
+  let mal = 0;
+  if(slot==='des' || slot==='mer'){
+    if(!cats.some(c=>PROT_BREAK.has(c))) mal += 0.4;
+  }else{
+    if(cats.includes('bread') && !fs.some(f=>catOf(f)!=='bread' && isBase(f, slot))) mal += 0.6;   // el pan acompaña, no es la guarnición
+    if(!fs.some(f=>roleInfo(f).role==='v')) mal += 0.2;
+    if(!fs.some(f=>roleInfo(f).role==='p') && !cats.includes('legume')) mal += 0.4;
+    for(const it of items) if(ayer.has(it.id)) mal += 0.12;
+    if(cats.includes('legume') && avoid && [...avoid].some(id=>FMAP.has(id) && catOf(FMAP.get(id))==='legume')) mal += 0.3;   // legumbre, una vez al día
+  }
+  if(avoid) for(const it of items) if(avoid.has(it.id) && catOf(FMAP.get(it.id)||{n:''})!=='bread') mal += 0.1;
+  return peor + mal;
+}
+/* Monta una receta por papeles sobre lo que ya hay fijado en items */
+function buildMeal(items, k, slot, avoid, baseF){
   const poolAll = candidatePool();
   const poolSlot = poolAll.filter(f=>slotFit(f, slot));
   const pool = poolSlot.length >= 3 ? poolSlot : poolAll;
   // variedad: lo que ya se ha usado hoy en otras comidas se evita (el aceite sí puede repetirse)
   const fresh = f=>!avoid || !avoid.has(f.id);
-  keepLock();
   const used = new Set(items.filter(i=>!isManual(i)).map(i=>i.id));
 
   // lo que falta sumando a todas las personas, tras los fijados y los manuales
@@ -3650,6 +3852,7 @@ function generateMeal(items, k, slot, avoid){
   let style = null;
   if(CFG.culinary && (slot==='des' || slot==='mer')){
     style = styleOf(items);
+    if(baseF){ style = catOf(baseF)==='bread' ? 'salado' : 'dulce'; used.add(baseF.id); items.push(newItem(baseF)); }
     if(!style){
       const canSal = pool.some(f=>catOf(f)==='bread') && pool.some(f=>catOf(f)==='savp');
       const canDul = pool.some(f=>catOf(f)==='sbase');
@@ -3657,10 +3860,12 @@ function generateMeal(items, k, slot, avoid){
     }
   }
   const fits = f=>fitsMeal(f, slot, items, style);
+  const plato = CFG.culinary && (slot==='com' || slot==='cen');
+  const otraBase = pool.some(f=>catOf(f)!=='bread' && isBase(f, slot)), hayAceite = pool.some(f=>catOf(f)==='oil');
   const order = CFG.culinary ? [['c', need.c, 12*n], ['p', need.p, 14*n], ['g', need.g, 5*n]]
                              : [['p', need.p, 8*n], ['c', need.c, 12*n], ['g', need.g, 5*n]];
-  for(const [role, amount, min] of [['p', need.p, (CFG.culinary ? 14 : 8)*n], ['c', need.c, 12*n], ['g', need.g, 5*n]]){
-    if(amount < min) continue;
+  for(const [role, amount, min] of [['p', need.p, (CFG.culinary ? 14 : 8)*n], ['c', need.c, 12*n], ['g', need.g, (CFG.culinary && !plato ? 9 : 5)*n]]){
+    if(amount < min || (role==='c' && baseF)) continue;
     // con lógica de cocina, la fuente principal debe poder aportar por sí sola al menos la mitad del macro
     // (si no, salen menús con miel como base de hidratos o batido de proteína como comida)
     const key = role==='g' ? 'f' : role;
@@ -3668,6 +3873,8 @@ function generateMeal(items, k, slot, avoid){
       if(maxFor(f,null)*f[key] < (role==='p' ? 0.8 : 0.5)*amount/n) return false;   // la proteína principal cubre casi todo
       if(role==='p' && f.p>=0.5 && (slot==='com' || slot==='cen')) return false;
       if(role==='c' && !isBase(f, slot, style)) return false;
+      if(role==='c' && plato && catOf(f)==='bread' && otraBase) return false;       // el pan solo acompaña
+      if(role==='g' && plato && hayAceite) return false;                             // la grasa del plato es el aceite; el extra se añade si hace falta
       return fits(f);
     };
     const okF = ok ? (f=>ok(f) && fresh(f)) : fresh;
@@ -3733,9 +3940,28 @@ const NC = new Map();
 const normC = s=>{ let v = NC.get(s); if(v===undefined){ v = norm(s); NC.set(s, v); } return v; };
 
 let toastT;
-function toast(m){
-  const t = $('#toast'); t.textContent = m; t.classList.add('on');
-  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 2600);
+/* Con 'deshacer' (una función) el aviso lleva botón y dura más */
+function toast(m, deshacer){
+  const t = $('#toast'); t.textContent = m; t.classList.toggle('act', !!deshacer); t.classList.add('on');
+  if(deshacer){
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Deshacer';
+    b.onclick = ()=>{ t.classList.remove('on','act'); t.textContent = ''; deshacer(); };
+    t.appendChild(b);
+  }
+  clearTimeout(toastT); toastT = setTimeout(()=>{ t.classList.remove('on','act'); if(deshacer) t.textContent = ''; }, deshacer ? 9000 : 2600);
+}
+/* v1.7: guarda cómo están unos días antes de cambiarlos y devuelve la función que los deja igual */
+function fotoDias(ks){
+  const foto = ks.map(k=>[k, DAYS[k] ? JSON.stringify(DAYS[k]) : null]);
+  const eds = editing;
+  return ()=>{
+    if(editing !== eds){ toast('Ya no se puede deshacer'); return; }      // se abrió o cerró una plantilla entre medias
+    for(const [k, j] of foto){
+      if(j) DAYS[k] = JSON.parse(j); else delete DAYS[k];
+      for(const s of SLOTS) delete TPLUSED[k+'|'+s.k];
+    }
+    saveDays(); render(); toast('Cambio deshecho');
+  };
 }
 let modalClose = null, modalOpener = null;
 function modal(title, html, onClose){
@@ -4333,14 +4559,19 @@ $('#d-meals').addEventListener('click', async e=>{
   const act = b.dataset.act, s = b.dataset.s, i = +b.dataset.i;
   const d = getDay(curDate), items = d.meals[s];
   if(act==='fold'){ folded[s] = !folded[s]; renderMeals(); return; }
-  if(act==='del'){ items.splice(i,1); solveAll(items, curDate, s); }
+  if(act==='del'){ const undo = fotoDias([curDate]), q = items[i]; items.splice(i,1); solveAll(items, curDate, s); toast(`${q ? q.n : 'Alimento'} quitado`, undo); }
   else if(act==='lock'){
     const on = PEOPLE.some(p=>lockOf(items[i], p.id));
     PEOPLE.forEach(p=>setLock(items[i], p.id, !on));
   }
   else if(act==='calc'){ if(!items.length){ toast('Añade alimentos primero'); return; } solveAll(items, curDate, s); }
-  else if(act==='auto'){ items.length ? autoFill(items, curDate, s) : generateMeal(items, curDate, s); }
-  else if(act==='clear'){ d.meals[s] = []; }
+  else if(act==='auto'){
+    if(!await pantryGate()) return;
+    const undo = fotoDias([curDate]);
+    items.length ? autoFill(items, curDate, s) : generateMeal(items, curDate, s);
+    toast('Comida completada', undo);
+  }
+  else if(act==='clear'){ if(!items.length) return; const undo = fotoDias([curDate]); d.meals[s] = []; toast('Comida vaciada', undo); }
   else if(act==='addsug'){ addFood(s, b.dataset.fid); return; }
   else if(act==='savetpl'){ saveMealTpl(s); return; }
   else if(act==='loadtpl'){ pickMealTpl(s); return; }
@@ -4432,13 +4663,15 @@ $('#d-calcall').onclick = ()=>{
 };
 $('#d-genall').onclick = async ()=>{
   if(!await pantryGate()) return;
+  const undo = fotoDias([curDate]);
   generateDay(curDate);
-  saveDays(); renderDia();
+  saveDays(); renderDia(); toast('Menú generado', undo);
 };
 $('#d-clear').onclick = async ()=>{
   if(!await ask('Vaciar el día', 'Se quitan los alimentos de las cuatro comidas de este día. Los objetivos no cambian.', 'Vaciar', true)) return;
+  const undo = fotoDias([curDate]);
   const d = getDay(curDate); for(const s of SLOTS) d.meals[s.k]=[];
-  saveDays(); renderDia(); toast('Día vaciado');
+  saveDays(); renderDia(); toast('Día vaciado', undo);
 };
 
 /* ═══════════════ VISTA SEMANA ═══════════════ */
@@ -4539,8 +4772,9 @@ $$('[data-blk]').forEach(b=>b.onclick = ()=>{
 $('#w-genall').onclick = async ()=>{
   if(!await ask('Generar los 7 menús', 'Se monta un menú para cada día de la semana, con los gramos de cada persona. Lo fijado (●) y lo que añadiste a mano se mantiene; el resto se sustituye.', 'Generar')) return;
   if(!await pantryGate()) return;
+  const undo = fotoDias(weekDays(weekAnchor));
   weekDays(weekAnchor).forEach(k=>generateDay(k));
-  saveDays(); renderWeek(); toast('Siete menús generados');
+  saveDays(); renderWeek(); toast('Siete menús generados', undo);
 };
 
 /* ═══════════════ v1.5 · BORRAR LO AUTOGENERADO ═══════════════
@@ -4566,7 +4800,8 @@ async function clearAutoWeek(anchor){
   if(!await ask('Eliminar menús autogenerados',
     `Se quitan <b>${n}</b> alimentos puestos por el generador en los 7 días de esta semana. Se conservan los que añadiste a mano, los fijados (●) y las comidas fuera. Las cargas y los objetivos no cambian.`,
     'Eliminar', true)) return false;
-  clearAuto(days); saveDays(); toast('Menús autogenerados eliminados');
+  const undo = fotoDias(days);
+  clearAuto(days); saveDays(); toast('Menús autogenerados eliminados', undo);
   return true;
 }
 $('#w-clearauto').onclick = async ()=>{ if(await clearAutoWeek(weekAnchor)) renderWeek(); };
@@ -4697,6 +4932,40 @@ function cookList(map, abc){
     return `<li><div class="ckr"><span title="${esc(r.f.n)}">${esc(r.f.n)}</span><b>${n0(tot)} g${u?' · '+u.replace(/^≈\s*/,''):''}</b></div>${parts}</li>`;
   }).join('')}</ul>`;
 }
+/* v1.7: lista de la compra de la semana en texto, por secciones, para compartirla o copiarla */
+const PASILLOS = [
+  ['Fruta y verdura', f=>['f','v'].includes(roleInfo(f).role) || ['tomato','avo'].includes(catOf(f)) || /^(patata|boniato|batata|ajo|cebolla)/.test(normC(f.n))],
+  ['Carne, pescado y huevos', f=>catOf(f)==='white' || (['p','savp'].includes(catOf(f)) && !/^(queso|tortilla)/.test(normC(f.n)))],
+  ['Lácteos', f=>catOf(f)==='dairy' || roleInfo(f).role==='l' || /^(queso|mantequilla|nata)/.test(normC(f.n))],
+  ['Pan, cereales y legumbres', f=>['bread','sbase','legume'].includes(catOf(f)) || (roleInfo(f).role==='c' && !['sweet','dried','choc','nut','nutb'].includes(catOf(f)))],
+  ['Despensa', ()=>true]
+];
+/* El arroz o la pasta cocidos se compran en seco: se convierte por las kcal (≈ 355 kcal por 100 g en seco) */
+const enSeco = (f, g)=>/^(arroz|pasta|quinoa|cuscus).*(hervid|cocid)/.test(normC(f.n)) && kcalPerG(f) < 2 ? Math.round(g*kcalPerG(f)/3.55/5)*5 : 0;
+function listaCompra(days){
+  const map = new Map();
+  for(const k of days) for(const s of SLOTS) for(const it of ((DAYS[k] && DAYS[k].meals && DAYS[k].meals[s.k]) || [])) if(!isManual(it)) cookAdd(map, it);
+  const grupos = PASILLOS.map(()=>[]);
+  for(const r of map.values()){
+    const g = r.gs.reduce((a,b)=>a+b,0); if(!(g>0)) continue;
+    const u = unitText(r.f, g), seco = enSeco(r.f, g);
+    grupos[PASILLOS.findIndex(p=>p[1](r.f))].push(`- ${r.f.n}: ${n0(g)} g${u ? ` (${u})` : ''}${seco ? ` (≈ ${n0(seco)} g en seco)` : ''}`);
+  }
+  const cuerpo = grupos.map((l,i)=>l.length ? PASILLOS[i][0].toUpperCase()+'\n'+l.sort((a,b)=>a.localeCompare(b,'es')).join('\n') : '').filter(Boolean);
+  return cuerpo.length ? `Lista de la compra · ${shortDate(days[0])} a ${shortDate(days[6])}\n\n${cuerpo.join('\n\n')}` : '';
+}
+async function compartirLista(){
+  const txt = listaCompra(weekDays(curDate));
+  if(!txt){ toast('No hay nada planificado esta semana'); return; }
+  // en el móvil se abre el menú de compartir (WhatsApp, Notas…); en el PC se copia
+  if(navigator.share && window.matchMedia('(pointer:coarse)').matches){
+    try{ await navigator.share({title:'Lista de la compra', text:txt}); return; }
+    catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  try{ await navigator.clipboard.writeText(txt); toast('Lista copiada: pégala donde quieras'); return; }catch(e){}
+  modal('Lista de la compra', `<textarea id="lc-txt" readonly style="width:100%;height:50vh">${esc(txt)}</textarea>`);
+  $('#lc-txt').select();
+}
 function renderPlanCook(){
   const days = weekDays(curDate), today = todayKey();
   const m = dateOf(days[0]), su = dateOf(days[6]);
@@ -4742,6 +5011,8 @@ function renderPlanCook(){
       <div class="bd">
         <div class="pwtool">
           <div class="seg" id="ck-scope"><button data-pa="cscope" data-v="dia" class="${cookScope==='dia'?'on':''}">Por comida</button><button data-pa="cscope" data-v="semana" class="${cookScope==='semana'?'on':''}">Toda la semana</button></div>
+          <div class="sp"></div>
+          <button class="btn" data-pa="compra">Compartir lista de la compra</button>
         </div>
         <div class="sm mut3" style="margin-top:10px">Gramos totales que hay que cocinar sumando a todas las personas${multi()?', y qué parte del total es de cada una':''}. Las comidas fuera no se cuentan.</div>
         ${multi()?`<div class="ckleg">${PEOPLE.map(p=>`<span><i style="background:${p.color}"></i>${esc(p.name)}</span>`).join('')}</div>`:''}
@@ -4757,24 +5028,25 @@ $('#d-weekview').addEventListener('click', async e=>{
   if(a==='now'){ curDate = todayKey(); return render(); }
   if(a==='open'){ curDate = k; return setPlanMode('dia'); }
   if(a==='cscope'){ cookScope = b.dataset.v; try{ localStorage.setItem('carga.cookscope', cookScope); }catch(e){} return render(); }
+  if(a==='compra') return compartirLista();
   if(a==='load'){ dayOf(k, CFG.active).load = b.dataset.l; const d = getDay(k); for(const s of SLOTS) if(d.meals[s.k].length) solveAll(d.meals[s.k], k, s.k); saveDays(); return render(); }
   if(a==='clearauto'){ if(await clearAutoWeek(curDate)) render(); return; }
   if(!await pantryGate()) return;
-  if(a==='gen'){ generateDay(k); saveDays(); render(); toast('Menú generado'); return; }
+  if(a==='gen'){ const undo = fotoDias([k]); generateDay(k); saveDays(); render(); toast('Menú generado', undo); return; }
   if(a==='meal'){
-    const d = getDay(k), avoid = new Set();
+    const undo = fotoDias([k]), d = getDay(k), avoid = new Set();
     for(const s of SLOTS) if(s.k!==b.dataset.s) d.meals[s.k].forEach(it=>{ if(!isManual(it)) avoid.add(it.id); });
-    generateMeal(d.meals[b.dataset.s], k, b.dataset.s, avoid); saveDays(); render(); return;
+    generateMeal(d.meals[b.dataset.s], k, b.dataset.s, avoid); saveDays(); render(); toast(SLOTS.find(s=>s.k===b.dataset.s).n+' cambiada'.replace(/a$/, b.dataset.s==='des' ? 'o' : 'a'), undo); return;
   }
   const days = weekDays(curDate);
   if(a==='genall'){
     if(!await ask('Generar los 7 días', 'Se monta un menú para cada día de la semana. Lo fijado (●) y lo que añadiste a mano se mantiene; el resto se sustituye.', 'Generar')) return;
-    days.forEach(generateDay); saveDays(); render(); toast('Semana generada'); return;
+    const undo = fotoDias(days); days.forEach(generateDay); saveDays(); render(); toast('Semana generada', undo); return;
   }
   if(a==='genempty'){
     const vac = days.filter(k=>!dayHasFood(k));
     if(!vac.length){ toast('No hay días vacíos esta semana'); return; }
-    vac.forEach(generateDay); saveDays(); render(); toast(vac.length+(vac.length>1?' días generados':' día generado')); return;
+    const undo = fotoDias(vac); vac.forEach(generateDay); saveDays(); render(); toast(vac.length+(vac.length>1?' días generados':' día generado'), undo); return;
   }
 });
 </script>
@@ -5644,6 +5916,7 @@ $('#s-bkimp').onclick = ()=> pickFile('.json', async txt=>{
     if(d.cfg) CFG = deepMerge(DEFAULTS, d.cfg);
     if(d.people?.length) PEOPLE = d.people.map((p,i)=>deepMerge(Object.assign({id:'u'+i,name:'Persona '+(i+1),color:PALETTE[i%PALETTE.length]}, PERSON_DEFAULTS), p));
     else { const p = newPerson('Yo',0); for(const k of Object.keys(PERSON_DEFAULTS)) if(d.cfg?.[k]!=null) p[k]=deepMerge(PERSON_DEFAULTS[k], d.cfg[k]); PEOPLE=[p]; }
+    migrateProt(PEOPLE);
     if(!PEOPLE.some(p=>p.id===CFG.active)) CFG.active = PEOPLE[0].id;
     if(Array.isArray(d.foods) && d.foods.length){ FOODS = d.foods.filter(f=>f && f.id && f.n); indexFoods(); }
     if(d.days && typeof d.days==='object'){ DAYS = d.days; for(const k of Object.keys(DAYS)) migrateDay(DAYS[k]); for(const k of Object.keys(DAYS)) if(isScratch(k)) delete DAYS[k]; }
