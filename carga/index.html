@@ -1395,7 +1395,7 @@ button.ico.on{color:var(--acc-tx)}
   </div>
 
   <div class="foot">
-    <b style="color:var(--tx2)">NUTRI</b> — planificador de dieta con periodización de hidratos. <span class="num" id="appver">Versión 1.9 · 26/12</span><br>
+    <b style="color:var(--tx2)">NUTRI</b> — planificador de dieta con periodización de hidratos. <span class="num" id="appver">Versión 2.0 · 26/12</span><br>
     Metabolismo basal por Harris-Benedict revisada (Roza &amp; Shizgal, 1984). Los valores son una estimación:
     ajústalos contra tu peso, tu rendimiento y, si puedes, el criterio de un dietista deportivo.<br>
     En iPhone: abre este archivo en Safari → Compartir → Añadir a pantalla de inicio.
@@ -3229,7 +3229,8 @@ function tdeeFor(pid, load){
 
 function dayTargets(k, pid){
   const P = personOf(pid), d = dayOf(k, pid), W = P.profile.weight;
-  let kcal = tdeeFor(pid, d.load) * (1 + (d.adj||0)/100);
+  const base = tdeeFor(pid, d.load), extra = base * (d.adj||0)/100;
+  let kcal = base;                       // el ajuste ±% entra al final y solo por los hidratos (v2.0)
   let Pr, C, G, notes = [];
 
   if(d.manual){
@@ -3241,6 +3242,7 @@ function dayTargets(k, pid){
     Pr = M.p * W;
     if(M.resid === 'c'){
       // Grasa fijada a mano: los hidratos absorben la diferencia
+      kcal += extra;
       G = (+M.g||0) * W;
       C = (kcal - 4*Pr - 9*G) / 4;
       if((+M.g||0) < P.fatMin)
@@ -3258,9 +3260,12 @@ function dayTargets(k, pid){
         const antes = G/W;
         G = fMin;
         C = Math.max(0, C - cutC);
-        notes.push({t:'w', m:`Con ${M.c} g/kg de hidratos la grasa se quedaba en ${antes.toFixed(2)} g/kg. Se han recortado <b>${Math.round(cutC)} g de hidratos</b> para respetar el mínimo de ${P.fatMin} g/kg. Sube el ajuste energético o baja los g/kg de hidratos de este tipo de día.`});
-        if(C <= 0) notes.push({t:'b', m:'No hay kcal suficientes ni para la proteína y la grasa mínima. Revisa el perfil o el ajuste energético.'});
+        notes.push({t:'w', m:`Con ${M.c} g/kg de hidratos la grasa se quedaba en ${antes.toFixed(2)} g/kg. Se han recortado <b>${Math.round(cutC)} g de hidratos</b> para respetar el mínimo de ${P.fatMin} g/kg. Baja los g/kg de hidratos de este tipo de día o sube su gasto en Ajustes.`});
+        if(C <= 0) notes.push({t:'b', m:'No hay kcal suficientes ni para la proteína y la grasa mínima. Revisa el perfil.'});
       }
+      // Ajuste energético: la proteína y la grasa no se mueven, los hidratos absorben toda la diferencia
+      kcal += extra;
+      if(extra) C = Math.max(0, C + extra/4);
     }
   }
   for(const m of ['p','c','g']){
@@ -3611,6 +3616,49 @@ function solveWith(items, tgt, pid, nivel){
   }
   work.forEach((o,i)=>setG(items[o.idx], pid, x[i]));
   return mealSummary(items, pid);
+}
+/* ─────────── ajuste energético sobre recetas ya puestas (v2.0) ───────────
+   Al mover la barra ±10 % no se recalcula la receta: cambia solo su alimento con más hidratos hasta
+   cuadrar las kcal de la comida. Si ese llega a su ración máxima o mínima (o va por piezas enteras y la
+   comida sigue fuera de tolerancia), sigue el siguiente con más hidratos. Lo fijado (●), las verduras,
+   los condimentos y las comidas fuera no se tocan. */
+function ajustarHidratos(items, tgt, pid){
+  const st = Math.max(1, +CFG.round||1), CH_MIN = 0.25;       // al menos un 25 % de sus kcal en hidratos
+  const cand = items.filter(it=>!isManual(it) && !lockOf(it, pid)).map(it=>({it, f:foodOf(it)}))
+    .filter(o=>o.f && kcalPerG(o.f)>0.05 && !ANCHOR.has(roleInfo(o.f).role) && 4*o.f.c >= CH_MIN*(4*o.f.p+4*o.f.c+9*o.f.f))
+    .sort((a,b)=>gOf(b.it,pid)*b.f.c - gOf(a.it,pid)*a.f.c || b.f.c - a.f.c);
+  let dif = tgt.kcal - mealSummary(items, pid).tot.kcal, primero = true;
+  const kTol = diagnose(tgt, {p:0,c:0,g:0,kcal:0}).kTol;
+  for(const nivel of [1.45, 99]) for(const {it, f} of cand){
+    if(!primero && Math.abs(dif) <= kTol) return;
+    primero = false;
+    const g0 = gOf(it, pid), kpg = kcalPerG(f), u = unitOf(f), paso = u ? u.g : st;
+    const min = Math.max(minFor(f, it, minScale(tgt.kcal)), tgt.slot==='des'||tgt.slot==='mer' ? minDesayuno(f) : 0);
+    const hi = Math.max(g0, Math.floor(capFor(f, it, tgt.slot, tgt.kcal, nivel)/paso)*paso);
+    const lo = Math.min(g0, Math.ceil(min/paso)*paso);
+    const g = Math.min(hi, Math.max(lo, Math.round((g0 + dif/kpg)/paso)*paso));
+    if((g-g0)*dif <= 0) continue;
+    setG(it, pid, g); dif -= (g-g0)*kpg;
+  }
+}
+/* Pone el ajuste del día y adapta las recetas de esa persona. Se parte siempre de los gramos que había antes
+   de mover la barra: volver al punto de partida deja la receta exactamente igual. */
+const ADJBASE = {};
+function ajustarDia(k, pid, v){
+  const d = dayOf(k, pid), M = getDay(k).meals, id = k+'|'+pid;
+  const firma = ()=>JSON.stringify([d.load, d.manual, SLOTS.map(s=>M[s.k].map(it=>isManual(it) ? macOf(it,pid) : [it.id, gOf(it,pid), lockOf(it,pid)]))]);
+  let b = ADJBASE[id];
+  if(!b || b.fin !== firma()) b = ADJBASE[id] = {adj:d.adj||0, g:SLOTS.map(s=>M[s.k].map(it=>gOf(it,pid)))};
+  d.adj = v;
+  SLOTS.forEach((s,j)=>{
+    M[s.k].forEach((it,i)=>{ if(!isManual(it)) setG(it, pid, b.g[j][i]); });
+    if(v !== b.adj && !d.manual && M[s.k].length) ajustarHidratos(M[s.k], mealTargets(k, s.k, pid), pid);
+  });
+  b.fin = firma();
+  // qué ha cambiado respecto al punto de partida
+  const cambios = [];
+  SLOTS.forEach((s,j)=>M[s.k].forEach((it,i)=>{ const g = gOf(it,pid); if(!isManual(it) && g !== b.g[j][i]) cambios.push({s, n:it.n, de:b.g[j][i], a:g}); }));
+  return cambios;
 }
 /* Resuelve la misma lista de alimentos para todas las personas */
 function solveAll(items, k, slot){
@@ -4823,18 +4871,34 @@ $('#d-loads').addEventListener('click', e=>{
   for(const s of SLOTS) if(items[s.k].length) solveMeal(items[s.k], mealTargets(curDate, s.k, pid), pid);
   saveDays(); renderDia();
 });
+/* La barra adapta las recetas mientras se mueve; al soltar se guarda y se puede deshacer */
+let adjGesto = null, adjRaf = 0;
 $('#d-loads').addEventListener('input', e=>{
   const el = e.target.closest('[data-adj]'); if(!el) return;
   const pid = el.dataset.adj, v = +el.value;
-  dayOf(curDate, pid).adj = v;
+  if(!adjGesto) adjGesto = {undo:fotoDias([curDate]), adj:dayOf(curDate, pid).adj||0};
   const lbl = document.querySelector(`[data-adjv="${pid}"]`);
   if(lbl) lbl.textContent = ((v>0?'+':'')+v).replace('.',',')+' %';
+  ajustarDia(curDate, pid, v);
+  if(v === adjGesto.adj) adjGesto = null;              // vuelve al inicio: el navegador no avisa al soltar
+  cancelAnimationFrame(adjRaf); adjRaf = requestAnimationFrame(renderMeals);
 });
 $('#d-loads').addEventListener('change', e=>{
-  if(!e.target.closest('[data-adj]')) return;
-  const items = getDay(curDate).meals;
-  for(const s of SLOTS) if(items[s.k].length) solveAll(items[s.k], curDate, s.k);
+  const el = e.target.closest('[data-adj]'); if(!el) return;
+  const pid = el.dataset.adj, v = +el.value, undo = adjGesto ? adjGesto.undo : fotoDias([curDate]);
+  adjGesto = null; cancelAnimationFrame(adjRaf);
+  const cambios = ajustarDia(curDate, pid, v);
   saveDays(); renderDia();
+  if(dayOf(curDate, pid).manual) toast('Con macros manuales las kcal del día no cambian con la barra');
+  else {
+    // comidas que no llegan a cuadrar: todo fijado, sin hidratos o en su ración tope
+    const M = getDay(curDate).meals;
+    const sin = SLOTS.filter(x=>{ if(!M[x.k].length) return false;
+      const dg = diagnose(mealTargets(curDate, x.k, pid), mealSummary(M[x.k], pid).tot); return Math.abs(dg.kcal) > dg.kTol; }).map(x=>x.n.toLowerCase());
+    const txt = [cambios.length ? 'Ajustado: ' + cambios.map(c=>`${c.n.split(/[,(]/)[0].trim()} ${n0(c.de)} → ${n0(c.a)} g`).join(' · ') : '',
+      sin.length ? `Sin cuadrar del todo: ${sin.join(', ')}` : ''].filter(Boolean).join('. ');
+    if(txt) toast(txt, undo);
+  }
 });
 $('#d-prev').onclick = ()=>{ curDate = shiftKey(curDate,-1); weekAnchor=curDate; renderDia(); };
 $('#d-next').onclick = ()=>{ curDate = shiftKey(curDate, 1); weekAnchor=curDate; renderDia(); };
